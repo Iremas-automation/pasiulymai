@@ -96,7 +96,7 @@
     <p class="lead">Praneškite. Vardą nurodyti nebūtina. Gausite kodą, pagal kurį galėsite sekti, kas vyksta.</p>
     <a class="btn pri big" href="#pateikti">Pranešti<small>Problema, pasiūlymas ar klausimas</small></a>
     <a class="btn big" href="#busena">Tikrinti būseną<small>Turiu kodą</small></a>
-    <div class="demo" id="demo" hidden>Bandomasis režimas: duomenys saugomi tik šioje naršyklėje.</div>
+    <div class="demo" id="demo" hidden>Bandomasis režimas: dalis funkcijų dar neprijungta prie SharePoint.</div>
   </section>
 
   <!-- FORMA -->
@@ -178,13 +178,13 @@
 <script>
 // ═════════ NUSTATYMAI ═════════
 // Įklijuokite Power Automate HTTP trigger'ių URL. Kol tušti – veikia bandomasis režimas (localStorage).
-const SUBMIT_URL = '';
+const SUBMIT_URL = 'https://defaultf300c84f87f04d9e82841e36dbe06f.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/05/workflows/ddec8a589a544101b583145a1a082e67/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=p_2lcfV9LSxAsU2J4U7oZYxCNtlwednwjfYAUbBhjt4';
 const STATUS_URL = '';
 
 const TIPAI = ['Problema', 'Pasiūlymas', 'Klausimas'];
 const KATEGORIJOS = ['Darbo organizavimas', 'Įrankiai / priemonės', 'Sauga / darbo sąlygos', 'Komunikacija', 'Atlygis / įvertinimas', 'Kita'];
 const EIGA = ['Gauta', 'Vertinama', 'Vykdoma', 'Užbaigta'];
-const DEMO = !SUBMIT_URL || !STATUS_URL;
+const DEMO_SUBMIT = !SUBMIT_URL, DEMO_STATUS = !STATUS_URL;
 
 // ═════════ PAGALBINĖS ═════════
 const $ = id => document.getElementById(id);
@@ -260,7 +260,7 @@ async function submitForm(){
 
   const btn = $('send'); btn.disabled = true; btn.textContent = 'Siunčiama…';
   try{
-    const r = DEMO ? demo.submit(b) : await post(SUBMIT_URL, b);
+    const r = DEMO_SUBMIT ? demo.submit(b) : await post(SUBMIT_URL, b);
     if(!r || !r.kodas) throw new Error('Netikėtas atsakymas');
     doneCode = fmtCode(r.kodas);
     const mine = store.get('pas-mano', []).filter(m => m.kodas !== doneCode);
@@ -299,7 +299,7 @@ async function checkStatus(){
   if(location.hash !== '#busena/' + k) history.replaceState(null, '', '#busena/' + k);
   const btn = $('chk'); btn.disabled = true; btn.textContent = 'Tikrinama…';
   try{
-    const r = DEMO ? demo.status(k) : await post(STATUS_URL, { kodas: k });
+    const r = DEMO_STATUS ? demo.status(k) : await post(STATUS_URL, { kodas: k });
     if(!r){ msg('stMsg', 'Pranešimas su tokiu kodu nerastas. Patikrinkite, ar teisingai įvedėte.'); return; }
     renderStatus(r);
   }catch(e){
@@ -333,7 +333,7 @@ function renderMine(){
 }
 function forget(k){ store.set('pas-mano', store.get('pas-mano', []).filter(m => m.kodas !== k)); renderMine(); }
 
-$('demo').hidden = !DEMO;
+$('demo').hidden = !(DEMO_SUBMIT || DEMO_STATUS);
 route();
 </script>
 </body>
