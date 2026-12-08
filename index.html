@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Iremas – pasiūlymai ir pastebėjimai</title>
+<style>
+  :root{
+    --bg:#f4f4f2;--card:#fff;--ink:#1c1c1c;--muted:#6b6b6b;--line:#e1e1de;
+    --acc:#e8640a;--acc-d:#c25509;--ok:#1e7e4a;--err:#c0392b;--r:12px;
+    --st-Gauta:#6b7280;--st-Vertinama:#b7791f;--st-Vykdoma:#2563eb;--st-Užbaigta:#1e7e4a;--st-Neįgyvendinama:#9b3b33;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#141516;--card:#1e2022;--ink:#e8e8e6;--muted:#9a9a98;--line:#2e3134;--acc-d:#ff8a3d;
+    --st-Gauta:#9aa0a8;--st-Vertinama:#e0a43a;--st-Vykdoma:#6b9cf5;--st-Užbaigta:#45b57a;--st-Neįgyvendinama:#e2716a;
+    color-scheme:dark;
+  }}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);
+       padding:max(16px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+  main{max-width:560px;margin:0 auto}
+  header{display:flex;align-items:center;gap:10px;margin:4px 0 20px}
+  .mark{width:34px;height:34px;border-radius:8px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+  header b{display:block;font-size:15px} header span{font-size:13px;color:var(--muted)}
+  .back{margin-left:auto;background:none;border:none;color:var(--muted);font:inherit;font-size:15px;padding:8px;cursor:pointer}
+  h1{font-size:24px;line-height:1.25;margin-bottom:8px}
+  p.lead{color:var(--muted);margin-bottom:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:var(--r);
+       font:inherit;font-weight:600;font-size:17px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+  .btn+.btn{margin-top:10px}
+  .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+  .btn.pri:active{background:var(--acc-d)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn.big{min-height:76px;font-size:19px}
+  .btn small{display:block;font-weight:400;font-size:13px;opacity:.85}
+  .btn.big{flex-direction:column;gap:0}
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  label .opt{font-weight:400;color:var(--muted)}
+  .f{margin-bottom:18px}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+       border-radius:10px;padding:12px;min-height:48px}
+  textarea{min-height:120px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+  .bad{border-color:var(--err)!important}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{margin:0;padding:10px 16px;min-height:46px;display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;
+       font-weight:600;cursor:pointer;background:var(--bg)}
+  .seg input:checked+label{background:var(--acc);border-color:var(--acc);color:#fff}
+  .seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:2px}
+  .seg.bad label{border-color:var(--err)}
+  .hint{font-size:13px;color:var(--muted);margin-top:4px}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .code{font:700 30px/1.2 ui-monospace,"SF Mono",Consolas,monospace;letter-spacing:.04em;text-align:center;margin:10px 0 4px;word-break:break-all}
+  .center{text-align:center}
+  .ok-ico{width:52px;height:52px;border-radius:50%;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok);
+       display:grid;place-items:center;font-size:26px;font-weight:800;margin:0 auto 10px}
+  .pill{display:inline-block;padding:4px 12px;border-radius:999px;color:#fff;font-weight:700;font-size:14px;background:var(--c)}
+  .track{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 4px;list-style:none}
+  .track li{border-top:5px solid var(--line);padding-top:6px;font-size:12px;color:var(--muted)}
+  .track li.on{border-color:var(--c)} .track li.now{color:var(--ink);font-weight:700}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:14px;font-size:15px}
+  dt{color:var(--muted)} dd{font-weight:600}
+  .answer{margin-top:14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--card));white-space:pre-wrap;word-break:break-word}
+  .answer b{display:block;font-size:13px;color:var(--c);margin-bottom:2px}
+  .mine{list-style:none}
+  .mine li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+  .mine li:first-child{border-top:none}
+  .mine button{background:none;border:none;font:inherit;color:var(--ink);cursor:pointer;padding:12px 4px;text-align:left}
+  .mine .go{flex:1;font-family:ui-monospace,Consolas,monospace;font-weight:600}
+  .mine .go span{font-family:system-ui,sans-serif;font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+  .mine .x{color:var(--muted);padding:12px}
+  .msg{padding:12px 14px;border-radius:10px;margin-top:12px;font-size:15px}
+  .msg.err{background:color-mix(in srgb,var(--err) 12%,var(--card));color:var(--err)}
+  .demo{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:20px}
+  .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
+       padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">IR</div>
+    <div><b>UAB Iremas</b><span>Pasiūlymai ir pastebėjimai</span></div>
+    <button class="back" id="back" onclick="location.hash=''" hidden>← Atgal</button>
+  </header>
+
+  <!-- PRADŽIA -->
+  <section id="v-home">
+    <h1>Turite pasiūlymą ar pastebėjote problemą?</h1>
+    <p class="lead">Praneškite. Vardą nurodyti nebūtina. Gausite kodą, pagal kurį galėsite sekti, kas vyksta.</p>
+    <a class="btn pri big" href="#pateikti">Pranešti<small>Problema, pasiūlymas ar klausimas</small></a>
+    <a class="btn big" href="#busena">Tikrinti būseną<small>Turiu kodą</small></a>
+    <div class="demo" id="demo" hidden>Bandomasis režimas: duomenys saugomi tik šioje naršyklėje.</div>
+  </section>
+
+  <!-- FORMA -->
+  <section id="v-form" hidden>
+    <h1>Pranešti</h1>
+    <div class="card">
+      <div class="f">
+        <label>Tipas</label>
+        <div class="seg" id="tipas"></div>
+      </div>
+      <div class="f">
+        <label for="kategorija">Sritis</label>
+        <select id="kategorija"></select>
+      </div>
+      <div class="f">
+        <label for="padalinys">Padalinys / cechas</label>
+        <input id="padalinys" maxlength="100" autocomplete="off" placeholder="pvz. Suvirinimo cechas">
+      </div>
+      <div class="f">
+        <label for="aprasymas">Kas vyksta arba ką siūlote?</label>
+        <textarea id="aprasymas" maxlength="2000"></textarea>
+      </div>
+      <div class="f" style="margin-bottom:0">
+        <label for="sprendimas">Koks galėtų būti sprendimas? <span class="opt">(nebūtina)</span></label>
+        <textarea id="sprendimas" maxlength="2000" style="min-height:80px"></textarea>
+      </div>
+    </div>
+    <div class="card">
+      <label style="margin-bottom:2px">Kontaktai <span class="opt">(nebūtina)</span></label>
+      <p class="hint" style="margin:0 0 14px">Tik jei norite, kad su jumis susisiektų. Mato tik atsakingi darbuotojai.</p>
+      <div class="f">
+        <label for="vardas">Vardas, pavardė</label>
+        <input id="vardas" maxlength="100" autocomplete="name">
+      </div>
+      <div class="f" style="margin-bottom:0">
+        <label for="kontaktas">El. paštas arba telefonas</label>
+        <input id="kontaktas" maxlength="100" autocomplete="email">
+      </div>
+      <div class="hp" aria-hidden="true"><input id="web" tabindex="-1" autocomplete="off"></div>
+    </div>
+    <button class="btn pri" id="send" onclick="submitForm()">Pateikti</button>
+    <div id="formMsg"></div>
+  </section>
+
+  <!-- PATEIKTA -->
+  <section id="v-done" hidden>
+    <div class="card center">
+      <div class="ok-ico">✓</div>
+      <h1>Gauta, ačiū!</h1>
+      <p class="hint" style="font-size:15px">Jūsų kodas būsenai sekti:</p>
+      <div class="code" id="doneCode">—</div>
+      <p class="hint">Išsaugokite jį. Šiame įrenginyje jis jau įsimintas.</p>
+    </div>
+    <button class="btn pri" onclick="copyCode()">Kopijuoti kodą</button>
+    <button class="btn" onclick="shareLink()">Išsisaugoti nuorodą</button>
+    <button class="btn" onclick="location.hash='busena/'+doneCode">Žiūrėti būseną</button>
+  </section>
+
+  <!-- BŪSENA -->
+  <section id="v-status" hidden>
+    <h1>Tikrinti būseną</h1>
+    <div class="card">
+      <label for="kodas">Kodas</label>
+      <input id="kodas" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false"
+             placeholder="XXXX-XXXX-XXXX" maxlength="14" style="font-family:ui-monospace,Consolas,monospace;font-size:20px;letter-spacing:.05em"
+             oninput="this.value=fmtCode(this.value)" onkeydown="if(event.key==='Enter')checkStatus()">
+      <button class="btn pri" style="margin-top:12px" id="chk" onclick="checkStatus()">Tikrinti</button>
+      <div id="stMsg"></div>
+    </div>
+    <div id="stResult"></div>
+    <div class="card" id="mineCard" hidden>
+      <label>Mano pranešimai šiame įrenginyje</label>
+      <ul class="mine" id="mine"></ul>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═════════ NUSTATYMAI ═════════
+// Įklijuokite Power Automate HTTP trigger'ių URL. Kol tušti – veikia bandomasis režimas (localStorage).
+const SUBMIT_URL = '';
+const STATUS_URL = '';
+
+const TIPAI = ['Problema', 'Pasiūlymas', 'Klausimas'];
+const KATEGORIJOS = ['Darbo organizavimas', 'Įrankiai / priemonės', 'Sauga / darbo sąlygos', 'Komunikacija', 'Atlygis / įvertinimas', 'Kita'];
+const EIGA = ['Gauta', 'Vertinama', 'Vykdoma', 'Užbaigta'];
+const DEMO = !SUBMIT_URL || !STATUS_URL;
+
+// ═════════ PAGALBINĖS ═════════
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fmtCode = s => String(s || '').toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 12).replace(/(.{4})(?=.)/g, '$1-');
+const fmtDate = v => { if(!v) return ''; const d = new Date(v); return isNaN(d) ? '' : d.toLocaleDateString('lt-LT'); };
+const store = {
+  get(k, def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def; }catch{ return def; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
+function msg(id, text){ $(id).innerHTML = text ? `<div class="msg err">${esc(text)}</div>` : ''; }
+
+async function post(url, body){
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if(r.status === 404) return null;
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// ═════════ BANDOMASIS REŽIMAS ═════════
+const demo = {
+  submit(b){
+    const items = store.get('pas-demo', []);
+    const hex = [...crypto.getRandomValues(new Uint8Array(6))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const it = { nr: items.length + 1, kodas: fmtCode(hex), data: new Date().toISOString(), busena: 'Gauta', tipas: b.tipas, kategorija: b.kategorija, atsakymas: '' };
+    items.push(it); store.set('pas-demo', items);
+    return { nr: it.nr, kodas: it.kodas };
+  },
+  status(k){ return store.get('pas-demo', []).find(i => i.kodas === k) || null; }
+};
+
+// ═════════ NAVIGACIJA ═════════
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  const view = h === 'pateikti' ? 'form' : h === 'gauta' && doneCode ? 'done' : h.startsWith('busena') ? 'status' : 'home';
+  ['home', 'form', 'done', 'status'].forEach(v => $('v-' + v).hidden = v !== view);
+  $('back').hidden = view === 'home';
+  if(view === 'status'){
+    renderMine();
+    const k = fmtCode(h.split('/')[1]);
+    if(k){ $('kodas').value = k; checkStatus(); } else { $('stResult').innerHTML = ''; msg('stMsg', ''); }
+  }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+// ═════════ FORMA ═════════
+$('tipas').innerHTML = TIPAI.map((t, i) => `<input type="radio" name="tipas" id="t${i}" value="${esc(t)}"><label for="t${i}">${esc(t)}</label>`).join('');
+$('kategorija').innerHTML = '<option value="">— Pasirinkite —</option>' + KATEGORIJOS.map(k => `<option>${esc(k)}</option>`).join('');
+$('tipas').addEventListener('change', () => $('tipas').classList.remove('bad'));
+['kategorija', 'padalinys', 'aprasymas'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('bad')));
+
+let doneCode = '';
+async function submitForm(){
+  const b = {
+    tipas: document.querySelector('[name=tipas]:checked')?.value || '',
+    kategorija: $('kategorija').value,
+    padalinys: $('padalinys').value.trim(),
+    aprasymas: $('aprasymas').value.trim(),
+    sprendimas: $('sprendimas').value.trim(),
+    vardas: $('vardas').value.trim(),
+    kontaktas: $('kontaktas').value.trim(),
+    web: $('web').value                       // „medaus puodynė“ robotams – žmogus jos nemato
+  };
+  const missing = [];
+  if(!b.tipas){ $('tipas').classList.add('bad'); missing.push('tipą'); }
+  if(!b.kategorija){ $('kategorija').classList.add('bad'); missing.push('sritį'); }
+  if(!b.padalinys){ $('padalinys').classList.add('bad'); missing.push('padalinį'); }
+  if(!b.aprasymas){ $('aprasymas').classList.add('bad'); missing.push('aprašymą'); }
+  if(missing.length){ msg('formMsg', 'Nurodykite: ' + missing.join(', ') + '.'); return; }
+  msg('formMsg', '');
+
+  const btn = $('send'); btn.disabled = true; btn.textContent = 'Siunčiama…';
+  try{
+    const r = DEMO ? demo.submit(b) : await post(SUBMIT_URL, b);
+    if(!r || !r.kodas) throw new Error('Netikėtas atsakymas');
+    doneCode = fmtCode(r.kodas);
+    const mine = store.get('pas-mano', []).filter(m => m.kodas !== doneCode);
+    mine.unshift({ kodas: doneCode, tipas: b.tipas, data: new Date().toISOString() });
+    store.set('pas-mano', mine.slice(0, 20));
+    ['padalinys', 'aprasymas', 'sprendimas', 'vardas', 'kontaktas', 'kategorija'].forEach(id => $(id).value = '');
+    document.querySelectorAll('[name=tipas]').forEach(i => i.checked = false);
+    $('doneCode').textContent = doneCode;
+    location.hash = 'gauta';
+  }catch(e){
+    msg('formMsg', 'Nepavyko išsiųsti. Patikrinkite interneto ryšį ir bandykite dar kartą.');
+  }finally{ btn.disabled = false; btn.textContent = 'Pateikti'; }
+}
+
+function linkFor(k){ return location.origin + location.pathname + '#busena/' + k; }
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch{
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    const ok = document.execCommand('copy'); t.remove(); return ok;
+  }
+}
+async function copyCode(){ toast(await copy(doneCode) ? 'Nukopijuota' : 'Nepavyko nukopijuoti'); }
+async function shareLink(){
+  const url = linkFor(doneCode);
+  if(navigator.share){ try{ await navigator.share({ title: 'Iremas pranešimo būsena', url }); return; }catch(e){ if(e.name === 'AbortError') return; } }
+  toast(await copy(url) ? 'Nuoroda nukopijuota' : 'Nepavyko nukopijuoti');
+}
+
+// ═════════ BŪSENA ═════════
+async function checkStatus(){
+  const k = fmtCode($('kodas').value);
+  $('stResult').innerHTML = '';
+  if(k.length !== 14){ msg('stMsg', 'Kodas turi 12 simbolių, pvz. 3F9A-0C21-B7E4.'); return; }
+  msg('stMsg', '');
+  if(location.hash !== '#busena/' + k) history.replaceState(null, '', '#busena/' + k);
+  const btn = $('chk'); btn.disabled = true; btn.textContent = 'Tikrinama…';
+  try{
+    const r = DEMO ? demo.status(k) : await post(STATUS_URL, { kodas: k });
+    if(!r){ msg('stMsg', 'Pranešimas su tokiu kodu nerastas. Patikrinkite, ar teisingai įvedėte.'); return; }
+    renderStatus(r);
+  }catch(e){
+    msg('stMsg', 'Nepavyko patikrinti. Bandykite dar kartą po minutės.');
+  }finally{ btn.disabled = false; btn.textContent = 'Tikrinti'; }
+}
+
+const PAAISKINIMAS = { 'Gauta':'Laukia peržiūros', 'Vertinama':'Ieškoma sprendimo', 'Vykdoma':'Sprendimas įgyvendinamas', 'Užbaigta':'Padaryta', 'Neįgyvendinama':'Nebus įgyvendinta' };
+function renderStatus(r){
+  const b = r.busena || 'Gauta';
+  const step = EIGA.indexOf(b);
+  const track = step < 0 ? '' : `<ol class="track">${EIGA.map((s, i) =>
+    `<li class="${i <= step ? 'on' : ''}${i === step ? ' now' : ''}">${esc(s)}</li>`).join('')}</ol>`;
+  const rows = [['Nr.', r.nr], ['Pateikta', fmtDate(r.data)], ['Tipas', [r.tipas, r.kategorija].filter(Boolean).join(' · ')], ['Užbaigta', fmtDate(r.uzdaryta)]]
+    .filter(x => x[1]).map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('');
+  const head = b === 'Neįgyvendinama' ? 'Kodėl nebus įgyvendinta' : b === 'Užbaigta' ? 'Kas padaryta' : 'Atsakymas';
+  $('stResult').innerHTML = `<div class="card" style="--c:var(--st-${esc(b)},var(--acc))">
+    <span class="pill">${esc(b)}</span> <span class="hint" style="margin-left:6px">${esc(PAAISKINIMAS[b] || '')}</span>
+    ${track}
+    <dl>${rows}</dl>
+    ${r.atsakymas ? `<div class="answer"><b>${head}</b>${esc(r.atsakymas)}</div>` : ''}
+  </div>`;
+}
+
+function renderMine(){
+  const mine = store.get('pas-mano', []);
+  $('mineCard').hidden = !mine.length;
+  $('mine').innerHTML = mine.map(m => `<li>
+    <button class="go" onclick="location.hash='busena/${esc(m.kodas)}'">${esc(m.kodas)}<span>${esc(m.tipas || '')} · ${esc(fmtDate(m.data))}</span></button>
+    <button class="x" onclick="forget('${esc(m.kodas)}')" aria-label="Pamiršti">✕</button></li>`).join('');
+}
+function forget(k){ store.set('pas-mano', store.get('pas-mano', []).filter(m => m.kodas !== k)); renderMine(); }
+
+$('demo').hidden = !DEMO;
+route();
+</script>
+</body>
+</html>
