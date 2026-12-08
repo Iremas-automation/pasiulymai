@@ -1,33 +1,32 @@
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f2;padding:24px 0;">
-<tr><td align="center" style="padding:24px 12px;">
-<table width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #e1e1de;border-radius:12px;font-family:'Segoe UI',Arial,sans-serif;color:#1c1c1c;">
+<table cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:#f4f4f2;">
+<tr><td style="padding:24px 12px;">
+<table cellpadding="0" cellspacing="0" border="0" width="560" style="width:100%;max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e1e1de;border-radius:12px;font-family:'Segoe UI',Arial,sans-serif;color:#1c1c1c;">
 <tr><td style="background:#1c1c1c;padding:16px 24px;border-radius:12px 12px 0 0;">
   <table cellpadding="0" cellspacing="0" border="0"><tr>
-    <td bgcolor="#e8640a" width="34" height="34" align="center" style="background:#e8640a;border-radius:8px;color:#ffffff;font-weight:800;font-size:13px;font-family:'Segoe UI',Arial,sans-serif;">IR</td>
+    <td width="34" height="34" style="width:34px;height:34px;min-width:34px;text-align:center;vertical-align:middle;background:#e8640a;border-radius:8px;color:#ffffff;font-weight:800;font-size:13px;font-family:'Segoe UI',Arial,sans-serif;">IR</td>
     <td style="padding-left:12px;color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;"><b style="font-size:15px;">UAB Iremas</b><br><span style="font-size:12px;color:#b5b5b5;">Pasiūlymai ir pastebėjimai</span></td>
   </tr></table>
 </td></tr>
-<tr><td style="padding:24px 24px 0;">
-  <p style="font-size:15px;line-height:1.55;margin:0 0 16px;">Sveiki,<br>pasikeitė jūsų <b>▢data</b> pateikto pranešimo <b>Nr. ▢ID</b> būsena.</p>
-  <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<tr><td style="padding:24px 24px 24px;">
+  <p style="font-size:15px;line-height:1.55;margin:0 0 16px;">Sveiki,<br>pasikeitė jūsų <b>@{formatDateTime(triggerOutputs()?['body/Created'],'yyyy-MM-dd')}</b> pateikto pranešimo <b>Nr. @{triggerOutputs()?['body/ID']}</b> būsena.</p>
+  <table cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;"><tr>
     <td style="border:1px solid #e1e1de;border-radius:10px;padding:14px 16px;">
-      <div style="font-size:12px;color:#6b6b6b;text-transform:uppercase;letter-spacing:.05em;font-weight:700;">Jūsų pranešimas · ▢tipas · ▢kategorija</div>
-      <div style="font-size:15px;line-height:1.55;color:#3a3a3a;margin-top:6px;font-style:italic;">„▢aprasymas“</div>
+      <div style="font-size:12px;color:#6b6b6b;text-transform:uppercase;letter-spacing:.05em;font-weight:700;">Jūsų pranešimas · @{triggerOutputs()?['body/field_2/Value']} · @{triggerOutputs()?['body/field_3/Value']}</div>
+      <div style="font-size:15px;line-height:1.55;color:#3a3a3a;margin-top:6px;font-style:italic;">„@{outputs('Priminimas')}“</div>
     </td>
   </tr></table>
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr>
-    <td bgcolor="▢spalva" style="background:▢spalva;border-radius:10px;padding:16px 18px;color:#ffffff;">
-      <div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;opacity:.85;font-weight:700;">Nauja būsena</div>
-      <div style="font-size:22px;font-weight:800;margin-top:2px;">▢busena</div>
-      <div style="font-size:14px;opacity:.9;margin-top:2px;">▢paaiskinimas</div>
+  <table cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;margin-top:14px;"><tr>
+    <td style="background:@{outputs('Spalva')};border-radius:10px;padding:16px 18px;color:#ffffff;">
+      <div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:#ffffff;">Nauja būsena</div>
+      <div style="font-size:22px;font-weight:800;margin-top:2px;color:#ffffff;">@{triggerOutputs()?['body/field_8/Value']}</div>
+      <div style="font-size:14px;margin-top:2px;color:#ffffff;">@{outputs('Paaiskinimas')}</div>
     </td>
   </tr></table>
-  ▢atsakymas
+  @{outputs('AtsakymasHTML')}
   <table cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 4px;"><tr>
-  <td bgcolor="#e8640a" style="background:#e8640a;border-radius:8px;"><a href="https://pasiulymai.iremas.lt/#busena/▢kodas" style="display:inline-block;padding:13px 26px;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;font-family:'Segoe UI',Arial,sans-serif;">Peržiūrėti būseną</a></td>
+  <td style="background:#e8640a;border-radius:8px;"><a href="https://pasiulymai.iremas.lt/#busena/@{triggerOutputs()?['body/Title']}" style="display:inline-block;padding:13px 26px;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;font-family:'Segoe UI',Arial,sans-serif;">Peržiūrėti būseną</a></td>
 </tr></table>
 </td></tr>
-<tr><td style="padding:0 24px 24px;"></td></tr>
 <tr><td style="padding:14px 24px;border-top:1px solid #e1e1de;font-size:12px;color:#8a8a8a;">Šis laiškas išsiųstas automatiškai, į jį atsakyti nereikia.</td></tr>
 </table>
 </td></tr></table>
