@@ -24,8 +24,22 @@
   header{display:flex;align-items:center;gap:10px;margin:4px 0 20px}
   .mark{width:34px;height:34px;border-radius:8px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
   header b{display:block;font-size:15px} header span{font-size:13px;color:var(--muted)}
-  .back{margin-left:auto;background:none;border:none;color:var(--muted);font:inherit;font-size:15px;padding:8px;cursor:pointer}
-  h1{font-size:24px;line-height:1.25;margin-bottom:8px}
+  .hbtns{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .faq-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);
+       display:grid;place-items:center;font-weight:700;font-size:17px;text-decoration:none}
+  .faq-btn:hover{border-color:var(--acc);color:var(--acc-d)}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+  .faq summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:600;position:relative}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'+';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--muted)}
+  .faq details[open] summary::after{content:'–'}
+  .faq .a{padding:0 16px 14px;color:var(--ink);font-size:15px}
+  .faq .a p+p{margin-top:8px}
+  .faq .sts{list-style:none;display:grid;gap:6px;margin-top:4px}
+  .faq .sts li{display:flex;align-items:center;gap:10px}
+  .faq .sts span{flex:none;display:inline-block;min-width:132px;text-align:center;padding:2px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:13px;background:var(--c)}
+  .back{background:none;border:none;color:var(--muted);font:inherit;font-size:15px;padding:8px;cursor:pointer}
+  h1{font-size:24px;line-height:1.25;margin-bottom:18px}
   p.lead{color:var(--muted);margin-bottom:20px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:var(--r);
@@ -102,16 +116,50 @@
   <header>
     <div class="mark">IR</div>
     <div><b>UAB Iremas</b><span>Pasiūlymai ir pastebėjimai</span></div>
-    <button class="back" id="back" onclick="location.hash=''" hidden>← Atgal</button>
+    <div class="hbtns">
+      <button class="back" id="back" onclick="location.hash=''" hidden>← Atgal</button>
+      <a class="faq-btn" href="#duk" aria-label="Kaip tai veikia?" title="Kaip tai veikia?">?</a>
+    </div>
   </header>
 
   <!-- PRADŽIA -->
   <section id="v-home">
     <h1>Turite pasiūlymą ar pastebėjote problemą?</h1>
-    <p class="lead">Praneškite. Vardą nurodyti nebūtina. Gausite kodą, pagal kurį galėsite sekti, kas vyksta.</p>
     <a class="btn pri big" href="#pateikti">Pranešti<small>Problema, pasiūlymas ar klausimas</small></a>
     <a class="btn big" href="#busena">Tikrinti būseną<small>Turiu kodą</small></a>
     <div class="demo" id="demo" hidden>Bandomasis režimas: dalis funkcijų dar neprijungta prie SharePoint.</div>
+  </section>
+
+  <!-- DUK -->
+  <section id="v-faq" hidden>
+    <h1>Kaip tai veikia?</h1>
+    <div class="faq">
+      <details open><summary>Kam skirta ši forma?</summary><div class="a">
+        <p>Pranešti apie problemą darbe, pasiūlyti, ką galima pagerinti, arba užduoti klausimą. Kiekvienas pranešimas užregistruojamas ir perduodamas atsakingam darbuotojui.</p></div></details>
+      <details><summary>Kaip pateikti pranešimą?</summary><div class="a">
+        <p>Spauskite <b>Pranešti</b>, pasirinkite tipą ir sritį, nurodykite padalinį ir aprašykite situaciją. Jei turite idėją, kaip išspręsti, parašykite ją. Spauskite <b>Pateikti</b>.</p></div></details>
+      <details><summary>Ar reikia nurodyti vardą?</summary><div class="a">
+        <p>Ne. Pranešti galima anonimiškai. Jei norite gauti atsakymą el. paštu, nurodykite el. pašto adresą.</p></div></details>
+      <details><summary>Kas mato mano pranešimą?</summary><div class="a">
+        <p>Tik už pranešimų nagrinėjimą atsakingi darbuotojai. Jūsų vardas ir kontaktai niekur viešai nerodomi.</p></div></details>
+      <details><summary>Kas yra sekimo kodas?</summary><div class="a">
+        <p>Pateikus pranešimą, gaunate kodą, pvz. <b>3F9A-0C21-B7E4</b>. Su juo per <b>Tikrinti būseną</b> matysite, kas vyksta su jūsų pranešimu, ir atsakingų darbuotojų atsakymą.</p>
+        <p>Šiame įrenginyje kodai įsimenami automatiškai. Jei nurodėte el. paštą, kodą rasite ir laiške.</p></div></details>
+      <details><summary>Ką reiškia būsenos?</summary><div class="a">
+        <ul class="sts">
+          <li><span style="--c:var(--st-Gauta)">Gauta</span>Pranešimas užregistruotas, laukia peržiūros</li>
+          <li><span style="--c:var(--st-Vertinama)">Vertinama</span>Ieškoma sprendimo</li>
+          <li><span style="--c:var(--st-Vykdoma)">Vykdoma</span>Sprendimas įgyvendinamas</li>
+          <li><span style="--c:var(--st-Užbaigta)">Užbaigta</span>Padaryta</li>
+          <li><span style="--c:var(--st-Neįgyvendinama)">Neįgyvendinama</span>Nebus įgyvendinta, priežastis nurodoma atsakyme</li>
+        </ul></div></details>
+      <details><summary>Kaip sužinosiu, kad kas nors pasikeitė?</summary><div class="a">
+        <p>Jei nurodėte el. paštą, gausite laišką kiekvieną kartą pasikeitus būsenai. Kitu atveju būseną tikrinkite patys su kodu.</p></div></details>
+      <details><summary>Pamečiau kodą. Ką daryti?</summary><div class="a">
+        <p>Jei nurodėte el. paštą, kodas yra registracijos laiške. Jei ne, deja, pranešimo rasti nepavyks. Galite pateikti jį iš naujo.</p></div></details>
+      <details><summary>Ar galiu pranešti ne iš darbo?</summary><div class="a">
+        <p>Taip. Puslapis veikia bet kur: telefone, kompiuteryje, namuose ar darbe.</p></div></details>
+    </div>
   </section>
 
   <!-- FORMA -->
@@ -235,8 +283,9 @@ const demo = {
 // ═════════ NAVIGACIJA ═════════
 function route(){
   const h = decodeURIComponent(location.hash.slice(1));
-  const view = h === 'pateikti' ? 'form' : h === 'gauta' && doneCode ? 'done' : h.startsWith('busena') ? 'status' : 'home';
-  ['home', 'form', 'done', 'status'].forEach(v => $('v-' + v).hidden = v !== view);
+  const view = h === 'duk' ? 'faq' : h === 'pateikti' ? 'form' : h === 'gauta' && doneCode ? 'done' : h.startsWith('busena') ? 'status' : 'home';
+  ['home', 'form', 'done', 'status', 'faq'].forEach(v => $('v-' + v).hidden = v !== view);
+  document.querySelector('.faq-btn').hidden = view === 'faq';
   $('back').hidden = view === 'home';
   if(view === 'status'){
     renderMine();
