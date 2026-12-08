@@ -31,7 +31,7 @@ if(equals(triggerOutputs()?['body/field_8/Value'],'Vertinama'),'Ieškoma sprendi
 
 **Compose `AtsakymasHTML`** (fx, pakeičia ankstesnį):
 ```
-if(empty(triggerOutputs()?['body/field_12']),'',concat('<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin-top:16px;"><tr><td style="background:#f4f4f2;border-left:4px solid ',outputs('Spalva'),';border-radius:6px;padding:14px 16px;font-size:15px;line-height:1.55;font-family:Segoe UI,Arial,sans-serif;"><b style="font-size:12px;color:#6b6b6b;text-transform:uppercase;letter-spacing:.05em;">Atsakymas</b><br>',replace(replace(replace(triggerOutputs()?['body/field_12'],'&','&amp;'),'<','&lt;'),decodeUriComponent('%0A'),'<br>'),'</td></tr></table>'))
+if(empty(triggerOutputs()?['body/field_12']),'',concat('<tr><td style="padding:0 24px 16px 24px;"><table cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;"><tr><td bgcolor="#f4f4f2" style="background:#f4f4f2;border-left:4px solid ',outputs('Spalva'),';padding:14px 16px;font-size:15px;line-height:22px;color:#1c1c1c;font-family:Segoe UI,Arial,sans-serif;"><span style="font-size:12px;line-height:18px;font-weight:bold;color:#6b6b6b;letter-spacing:1px;">ATSAKYMAS</span><br>',replace(replace(replace(triggerOutputs()?['body/field_12'],'&','&amp;'),'<','&lt;'),decodeUriComponent('%0A'),'<br>'),'</td></tr></table></td></tr>'))
 ```
 (Spalva turi būti **virš** AtsakymasHTML.)
 
