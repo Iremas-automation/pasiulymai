@@ -221,6 +221,9 @@ async function load(){
     while(url){ const j = await sp(url); all = all.concat(j.value); url = j['odata.nextLink']; }
     recs = all.map(map).sort((a, b) => Number(b.id) - Number(a.id));
     render();
+    const missing = COLS.filter(c => !F[c]);
+    if(missing.length) $('list').insertAdjacentHTML('afterbegin',
+      `<div class="card" style="border-color:var(--err);color:var(--err)">Sąraše nerasti stulpeliai: <b>${esc(missing.join(', '))}</b>. Jų reikšmės nebus rodomos ir nebus saugomos.</div>`);
   }catch(e){
     console.error(e);
     $('list').innerHTML = `<div class="status err">Nepavyko įkelti: ${esc(e.message)}</div>`;
@@ -288,11 +291,13 @@ async function save(){
   if(!atvira && !fields.Atsakymas && !confirm('Uždarote be atsakymo pateikėjui. Jis pagal kodą nematys, kas padaryta. Tęsti?')) return;
   const btn = $('eSave'); btn.disabled = true; btn.textContent = 'Saugoma…';
   try{
+    const missing = Object.keys(fields).filter(k => !F[k]);
+    if(missing.length) throw new Error('sąraše nerasti stulpeliai: ' + missing.join(', '));
     const body = {};
-    Object.entries(fields).forEach(([k, v]) => { if(F[k]) body[F[k]] = v; });
+    Object.entries(fields).forEach(([k, v]) => { body[F[k]] = v; });
     await sp(`/items(${Number(r.id)})`, { method: 'POST', headers: { 'X-HTTP-Method': 'MERGE', 'IF-MATCH': '*' }, body: JSON.stringify(body) });
-    Object.assign(r, { busena, terminas: fields.Terminas, atsakingas: fields.Atsakingas, komentarai: fields.Komentarai, atsakymas: fields.Atsakymas, uzdaryta: fields.Uzdaryta });
-    closeEdit(); render();
+    closeEdit();
+    await load();
   }catch(e){
     alert('Nepavyko išsaugoti: ' + e.message);
   }finally{ btn.disabled = false; btn.textContent = 'Išsaugoti'; }
