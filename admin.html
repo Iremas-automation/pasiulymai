@@ -65,6 +65,11 @@
   .orig p{white-space:pre-wrap;word-break:break-word}
   .orig .l{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:10px}
   .orig .l:first-child{margin-top:0}
+  .idea{margin-top:10px;padding:10px 12px;border-radius:8px;border-left:4px solid #1e7e4a;
+       background:color-mix(in srgb,#1e7e4a 10%,var(--card));font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .idea .l{display:block;font-size:12px;font-weight:700;color:#1e7e4a;text-transform:uppercase;letter-spacing:.04em;margin:0 0 2px}
+  @media (prefers-color-scheme:dark){.idea .l{color:#45b57a}.idea{border-left-color:#45b57a}}
+  .item .idea{padding:8px 10px;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .f{margin-bottom:14px}
   label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
   label .h{font-weight:400;color:var(--muted)}
@@ -279,6 +284,7 @@ function render(){
       </div>
       <div class="meta">${esc([r.tipas, r.kategorija, r.padalinys].filter(Boolean).join(' · '))}${r.atsakingas ? ' · <b>' + esc(r.atsakingas) + '</b>' : ''}</div>
       <div class="text">${esc(r.aprasymas)}</div>
+      ${r.sprendimas ? `<div class="idea"><span class="l">💡 Siūlomas sprendimas</span>${esc(r.sprendimas)}</div>` : ''}
     </button>`).join('');
 }
 
@@ -293,7 +299,7 @@ function openEdit(id){
   $('eOrig').innerHTML =
     block('Pateikta', `${fmtDate(r.data)} · ${[r.tipas, r.kategorija, r.padalinys].filter(Boolean).join(' · ')}`) +
     block('Aprašymas', r.aprasymas) +
-    block('Siūlomas sprendimas', r.sprendimas) +
+    (r.sprendimas ? `<div class="idea"><span class="l">💡 Siūlomas sprendimas</span>${esc(r.sprendimas)}</div>` : '') +
     block('Pateikėjas', [r.vardas, r.kontaktas].filter(Boolean).join(', ') || 'Anonimiškai') +
     block('Sekimo kodas', r.kodas);
   $('eBusena').value = r.busena;

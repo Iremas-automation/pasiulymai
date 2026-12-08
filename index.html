@@ -91,7 +91,9 @@
   .mine-text b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
   .mine-text p{white-space:pre-wrap;word-break:break-word}
   .mine-text p.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-  .mine-text .idea{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted)}
+  .mine-text .idea{margin-top:10px;padding:10px 12px;border-radius:8px;border-left:4px solid var(--st-Užbaigta);
+       background:color-mix(in srgb,var(--st-Užbaigta) 10%,var(--card));color:var(--ink)}
+  .mine-text .idea b{color:var(--st-Užbaigta)}
   .more{background:none;border:none;color:var(--acc-d);font:inherit;font-weight:600;font-size:14px;padding:6px 0 0;cursor:pointer}
   .answer{margin-top:14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--card));white-space:pre-wrap;word-break:break-word}
   .answer b{display:block;font-size:13px;color:var(--c);margin-bottom:2px}
@@ -393,7 +395,7 @@ function renderStatus(r){
   const mano = r.aprasymas ? `<div class="mine-text"><b>Jūsų pranešimas</b>
       <p class="${ilgas ? 'clamp' : ''}">${esc(r.aprasymas)}</p>
       ${ilgas ? `<button class="more" onclick="const p=this.previousElementSibling;p.classList.toggle('clamp');this.textContent=p.classList.contains('clamp')?'Rodyti visą':'Suskleisti'">Rodyti visą</button>` : ''}
-      ${r.sprendimas ? `<p class="idea"><b>Jūsų siūlymas</b>${esc(r.sprendimas)}</p>` : ''}
+      ${r.sprendimas ? `<p class="idea"><b>💡 Jūsų siūlymas</b>${esc(r.sprendimas)}</p>` : ''}
     </div>` : '';
   const head = b === 'Neįgyvendinama' ? 'Kodėl nebus įgyvendinta' : b === 'Užbaigta' ? 'Kas padaryta' : 'Atsakymas';
   $('stResult').innerHTML = `<div class="card st-card" style="--c:var(--st-${esc(b)},var(--acc))">
