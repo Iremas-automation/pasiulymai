@@ -70,6 +70,9 @@
   label .h{font-weight:400;color:var(--muted)}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  .datebox{position:relative;display:flex;gap:6px}
+  .datebox .cal{flex:none;width:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:18px;cursor:pointer}
+  #eTerminasPick{position:absolute;right:0;bottom:0;width:46px;height:46px;opacity:0;pointer-events:none}
   .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
   .login{max-width:380px;margin:60px auto;text-align:center}
   .login p{color:var(--muted);margin:8px 0 18px}
@@ -106,7 +109,10 @@
     <div class="orig" id="eOrig"></div>
     <div class="grid">
       <div class="f"><label for="eBusena">Būsena</label><select id="eBusena"></select></div>
-      <div class="f"><label for="eTerminas">Terminas</label><input type="date" id="eTerminas"></div>
+      <div class="f"><label for="eTerminas">Terminas <span class="h">(yyyy-mm-dd)</span></label>
+        <div class="datebox"><input id="eTerminas" inputmode="numeric" placeholder="yyyy-mm-dd" maxlength="10" autocomplete="off" oninput="maskDate(this)">
+        <button type="button" class="cal" onclick="pickDate()" aria-label="Pasirinkti datą kalendoriuje">📅</button>
+        <input type="date" id="eTerminasPick" tabindex="-1" aria-hidden="true" onchange="$('eTerminas').value=this.value"></div></div>
     </div>
     <div class="f"><label for="eAtsakingas">Atsakingas</label><input id="eAtsakingas" maxlength="100"></div>
     <div class="f"><label for="eKomentarai">Vidiniai komentarai <span class="h">– mato tik administratoriai</span></label><textarea id="eKomentarai"></textarea></div>
@@ -139,9 +145,19 @@ const TABS = [
 // ═════════ PAGALBINĖS ═════════
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const fmtDate = v => { if(!v) return ''; const d = new Date(v); return isNaN(d) ? '' : d.toLocaleDateString('lt-LT'); };
+const fmtDate = v => { if(!v) return ''; const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const toInput = v => { if(!v) return ''; const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const toIso = v => v ? v + 'T12:00:00Z' : null;
+const validDate = v => !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v + 'T12:00:00Z')) && new Date(v + 'T12:00:00Z').toISOString().slice(0, 10) === v);
+function maskDate(el){
+  const d = el.value.replace(/\D/g, '').slice(0, 8);
+  el.value = d.length > 6 ? `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}` : d.length > 4 ? `${d.slice(0,4)}-${d.slice(4)}` : d;
+}
+function pickDate(){
+  const p = $('eTerminasPick');
+  p.value = validDate($('eTerminas').value) ? $('eTerminas').value : '';
+  try{ p.showPicker(); }catch{ p.focus(); p.click(); }
+}
 function isLate(r){
   if(!r.terminas || !ATVIROS.includes(r.busena)) return false;
   const t = new Date(); t.setHours(0, 0, 0, 0);
@@ -279,10 +295,11 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('sheet')
 async function save(){
   const r = editing; if(!r) return;
   const busena = $('eBusena').value;
+  if(!validDate($('eTerminas').value.trim())){ alert('Terminas turi būti formatu yyyy-mm-dd, pvz. 2026-12-31.'); $('eTerminas').focus(); return; }
   const atvira = ATVIROS.includes(busena);
   const fields = {
     Busena: busena,
-    Terminas: toIso($('eTerminas').value),
+    Terminas: toIso($('eTerminas').value.trim()),
     Atsakingas: $('eAtsakingas').value.trim(),
     Komentarai: $('eKomentarai').value.trim(),
     Atsakymas: $('eAtsakymas').value.trim(),

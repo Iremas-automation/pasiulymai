@@ -205,7 +205,7 @@ const DEMO_SUBMIT = !SUBMIT_URL, DEMO_STATUS = !STATUS_URL;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const fmtCode = s => String(s || '').toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 12).replace(/(.{4})(?=.)/g, '$1-');
-const fmtDate = v => { if(!v) return ''; const d = new Date(v); return isNaN(d) ? '' : d.toLocaleDateString('lt-LT'); };
+const fmtDate = v => { if(!v) return ''; const d = new Date(v); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const store = {
   get(k, def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def; }catch{ return def; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
