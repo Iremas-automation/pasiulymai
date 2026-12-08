@@ -40,9 +40,18 @@ if(empty(triggerOutputs()?['body/field_12']),'',concat('<table width="100%" cell
 ```
 (Spalva turi būti **virš** AtsakymasHTML.)
 
+**Compose `Priminimas`** (fx), sutrumpintas ir saugus aprašymas:
+```
+replace(replace(replace(if(greater(length(coalesce(triggerOutputs()?['body/field_4'],'')),300),concat(substring(triggerOutputs()?['body/field_4'],0,300),'…'),coalesce(triggerOutputs()?['body/field_4'],'')),'&','&amp;'),'<','&lt;'),decodeUriComponent('%0A'),'<br>')
+```
+
 | Vieta | Reikšmė |
 |---|---|
 | ▢ID | Dynamic content: **ID** |
+| ▢data | `formatDateTime(triggerOutputs()?['body/Created'],'yyyy-MM-dd')` |
+| ▢tipas | `triggerOutputs()?['body/field_2/Value']` |
+| ▢kategorija | `triggerOutputs()?['body/field_3/Value']` |
+| ▢aprasymas | Dynamic content: **Priminimas → Outputs** |
 | ▢spalva | Dynamic content: **Spalva → Outputs** (2 vietose) |
 | ▢busena | `triggerOutputs()?['body/field_8/Value']` |
 | ▢paaiskinimas | Dynamic content: **Paaiskinimas → Outputs** |
