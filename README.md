@@ -1,7 +1,7 @@
 # Iremas pasiūlymų registras
 
 - `index.html` – viešas puslapis: pranešimo pateikimas ir būsenos tikrinimas pagal kodą. Be prisijungimo.
-- `admin.html` – atsakingiems: visų įrašų peržiūra ir redagavimas. Prisijungimas per Microsoft (MSAL), duomenys per Graph API.
+- `admin.html` – atsakingiems: visų įrašų peržiūra ir redagavimas. Prisijungimas per Microsoft (MSAL), duomenys per SharePoint REST API.
 
 Kol `index.html` faile `SUBMIT_URL` ir `STATUS_URL` tušti, puslapis veikia bandomuoju režimu (duomenys tik naršyklėje).
 
@@ -110,7 +110,7 @@ Gautą URL įklijuokite į `index.html` → `STATUS_URL`.
 
 1. App registrations → New registration, tipas **Single-page application**.
 2. Redirect URI: tikslus `admin.html` adresas, pvz. `https://pasiulymai.iremas.lt/admin.html`.
-3. API permissions → Microsoft Graph → Delegated → **Sites.ReadWrite.All** (jei reikia, admin consent).
+3. API permissions → **SharePoint** → Delegated → **AllSites.Write** (admin consent nereikia).
    Vartotojas vis tiek mato tik tai, ką jam leidžia SharePoint teisės.
 4. Enterprise applications → ši app → Properties → **Assignment required = Yes**, Users and groups → pridėkite atsakingų grupę.
 5. Client ID ir Tenant ID įrašykite į `admin.html` viršuje.

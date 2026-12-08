@@ -122,10 +122,9 @@
 // ═════════ NUSTATYMAI ═════════
 const CLIENT_ID = '1f6868da-ab32-4d6b-a383-baba936726fe';   // Entra app registration → Application (client) ID
 const TENANT_ID = 'f300c84f-87f0-4d9e-8284-1e36dbe06fbe';   // Directory (tenant) ID
-const SITE_HOST = 'achemosgrupelt.sharepoint.com';
-const SITE_PATH = '/sites/PasiulymuRegistras';
+const SITE_URL  = 'https://achemosgrupelt.sharepoint.com/sites/PasiulymuRegistras';
 const LIST_NAME = 'Pasiulymai';
-const SCOPES = ['https://graph.microsoft.com/Sites.ReadWrite.All'];
+const SCOPES = ['https://achemosgrupelt.sharepoint.com/AllSites.Write'];   // SharePoint → Delegated → AllSites.Write
 
 const BUSENOS = ['Gauta', 'Vertinama', 'Vykdoma', 'Užbaigta', 'Neįgyvendinama'];
 const ATVIROS = ['Gauta', 'Vertinama', 'Vykdoma'];
@@ -168,29 +167,28 @@ async function token(){
   }
 }
 
-// ═════════ GRAPH ═════════
-async function graph(path, opts = {}){
-  const url = path.startsWith('https://') ? path : 'https://graph.microsoft.com/v1.0' + path;
-  const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+// ═════════ SHAREPOINT REST ═════════
+const LIST_API = `${SITE_URL}/_api/web/lists/getbytitle('${LIST_NAME}')`;
+async function sp(url, opts = {}){
+  const full = url.startsWith('https://') ? url : LIST_API + url;
+  const r = await fetch(full, { ...opts, headers: {
+    Authorization: 'Bearer ' + await token(),
+    Accept: 'application/json;odata=nometadata',
+    'Content-Type': 'application/json;odata=nometadata',
+    ...(opts.headers || {}) } });
   if(r.status === 204) return null;
   const j = await r.json().catch(() => null);
-  if(!r.ok) throw new Error(j?.error?.message || 'HTTP ' + r.status);
+  if(!r.ok) throw new Error(j?.['odata.error']?.message?.value || j?.error?.message || 'HTTP ' + r.status);
   return j;
 }
-let listBase = null;
-async function base(){
-  if(listBase) return listBase;
-  const site = await graph(`/sites/${SITE_HOST}:${SITE_PATH}`);
-  return listBase = `/sites/${site.id}/lists/${encodeURIComponent(LIST_NAME)}`;
-}
+const FIELDS = 'ID,Title,Created,Padalinys,Tipas,Kategorija,Aprasymas,Sprendimas,Vardas,Kontaktas,Busena,Atsakingas,Terminas,Komentarai,Atsakymas,Uzdaryta';
 
 // ═════════ DUOMENYS ═════════
 let recs = [], tab = 'new', editing = null, loading = false;
 
-function map(it){
-  const f = it.fields || {};
+function map(f){
   return {
-    id: it.id, kodas: f.Title || '', data: f.Created, padalinys: f.Padalinys || '', tipas: f.Tipas || '', kategorija: f.Kategorija || '',
+    id: String(f.ID), kodas: f.Title || '', data: f.Created, padalinys: f.Padalinys || '', tipas: f.Tipas || '', kategorija: f.Kategorija || '',
     aprasymas: f.Aprasymas || '', sprendimas: f.Sprendimas || '', vardas: f.Vardas || '', kontaktas: f.Kontaktas || '',
     busena: f.Busena || 'Gauta', atsakingas: f.Atsakingas || '', terminas: f.Terminas || null,
     komentarai: f.Komentarai || '', atsakymas: f.Atsakymas || '', uzdaryta: f.Uzdaryta || null
@@ -201,9 +199,8 @@ async function load(){
   if(loading) return; loading = true;
   if(!recs.length) $('list').innerHTML = '<div class="status">Kraunama…</div>';
   try{
-    const b = await base();
-    let url = `${b}/items?$expand=fields&$top=500`, all = [];
-    while(url){ const j = await graph(url); all = all.concat(j.value); url = j['@odata.nextLink']; }
+    let url = `/items?$select=${FIELDS}&$top=5000`, all = [];
+    while(url){ const j = await sp(url); all = all.concat(j.value); url = j['odata.nextLink']; }
     recs = all.map(map).sort((a, b) => Number(b.id) - Number(a.id));
     render();
   }catch(e){
@@ -273,7 +270,7 @@ async function save(){
   if(!atvira && !fields.Atsakymas && !confirm('Uždarote be atsakymo pateikėjui. Jis pagal kodą nematys, kas padaryta. Tęsti?')) return;
   const btn = $('eSave'); btn.disabled = true; btn.textContent = 'Saugoma…';
   try{
-    await graph(`${await base()}/items/${r.id}/fields`, { method: 'PATCH', body: JSON.stringify(fields) });
+    await sp(`/items(${Number(r.id)})`, { method: 'POST', headers: { 'X-HTTP-Method': 'MERGE', 'IF-MATCH': '*' }, body: JSON.stringify(fields) });
     Object.assign(r, { busena, terminas: fields.Terminas, atsakingas: fields.Atsakingas, komentarai: fields.Komentarai, atsakymas: fields.Atsakymas, uzdaryta: fields.Uzdaryta });
     closeEdit(); render();
   }catch(e){
