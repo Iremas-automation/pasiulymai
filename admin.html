@@ -181,17 +181,33 @@ async function sp(url, opts = {}){
   if(!r.ok) throw new Error(j?.['odata.error']?.message?.value || j?.error?.message || 'HTTP ' + r.status);
   return j;
 }
-const FIELDS = 'ID,Title,Created,Padalinys,Tipas,Kategorija,Aprasymas,Sprendimas,Vardas,Kontaktas,Busena,Atsakingas,Terminas,Komentarai,Atsakymas,Uzdaryta';
+// Stulpelių vidiniai pavadinimai nuskaitomi iš sąrašo: tinka ir tada, kai SharePoint juos sukūrė kitaip
+const COLS = ['Padalinys','Tipas','Kategorija','Aprasymas','Sprendimas','Vardas','Kontaktas','Busena','Atsakingas','Terminas','Komentarai','Atsakymas','Uzdaryta'];
+let F = null;                       // rodomas pavadinimas → vidinis pavadinimas
+async function fieldMap(){
+  if(F) return F;
+  const j = await sp(`/fields?$select=Title,InternalName&$filter=Hidden eq false`);
+  const byInternal = new Set(j.value.map(x => x.InternalName));
+  const byTitle = {}; j.value.forEach(x => { byTitle[x.Title.toLowerCase()] = x.InternalName; });
+  F = {};
+  COLS.forEach(c => { F[c] = byInternal.has(c) ? c : byTitle[c.toLowerCase()] || null; });
+  console.log('Stulpeliai:', F);
+  const missing = COLS.filter(c => !F[c]);
+  if(missing.length) console.warn('Sąraše nerasti stulpeliai:', missing);
+  return F;
+}
+const val = (f, c) => F[c] ? f[F[c]] : undefined;
 
 // ═════════ DUOMENYS ═════════
 let recs = [], tab = 'new', editing = null, loading = false;
 
 function map(f){
+  const v = c => val(f, c);
   return {
-    id: String(f.ID), kodas: f.Title || '', data: f.Created, padalinys: f.Padalinys || '', tipas: f.Tipas || '', kategorija: f.Kategorija || '',
-    aprasymas: f.Aprasymas || '', sprendimas: f.Sprendimas || '', vardas: f.Vardas || '', kontaktas: f.Kontaktas || '',
-    busena: f.Busena || 'Gauta', atsakingas: f.Atsakingas || '', terminas: f.Terminas || null,
-    komentarai: f.Komentarai || '', atsakymas: f.Atsakymas || '', uzdaryta: f.Uzdaryta || null
+    id: String(f.ID), kodas: f.Title || '', data: f.Created, padalinys: v('Padalinys') || '', tipas: v('Tipas') || '', kategorija: v('Kategorija') || '',
+    aprasymas: v('Aprasymas') || '', sprendimas: v('Sprendimas') || '', vardas: v('Vardas') || '', kontaktas: v('Kontaktas') || '',
+    busena: v('Busena') || 'Gauta', atsakingas: v('Atsakingas') || '', terminas: v('Terminas') || null,
+    komentarai: v('Komentarai') || '', atsakymas: v('Atsakymas') || '', uzdaryta: v('Uzdaryta') || null
   };
 }
 
@@ -199,7 +215,9 @@ async function load(){
   if(loading) return; loading = true;
   if(!recs.length) $('list').innerHTML = '<div class="status">Kraunama…</div>';
   try{
-    let url = `/items?$select=${FIELDS}&$top=5000`, all = [];
+    await fieldMap();
+    const select = ['ID', 'Title', 'Created', ...COLS.map(c => F[c]).filter(Boolean)].join(',');
+    let url = `/items?$select=${select}&$top=5000`, all = [];
     while(url){ const j = await sp(url); all = all.concat(j.value); url = j['odata.nextLink']; }
     recs = all.map(map).sort((a, b) => Number(b.id) - Number(a.id));
     render();
@@ -270,7 +288,9 @@ async function save(){
   if(!atvira && !fields.Atsakymas && !confirm('Uždarote be atsakymo pateikėjui. Jis pagal kodą nematys, kas padaryta. Tęsti?')) return;
   const btn = $('eSave'); btn.disabled = true; btn.textContent = 'Saugoma…';
   try{
-    await sp(`/items(${Number(r.id)})`, { method: 'POST', headers: { 'X-HTTP-Method': 'MERGE', 'IF-MATCH': '*' }, body: JSON.stringify(fields) });
+    const body = {};
+    Object.entries(fields).forEach(([k, v]) => { if(F[k]) body[F[k]] = v; });
+    await sp(`/items(${Number(r.id)})`, { method: 'POST', headers: { 'X-HTTP-Method': 'MERGE', 'IF-MATCH': '*' }, body: JSON.stringify(body) });
     Object.assign(r, { busena, terminas: fields.Terminas, atsakingas: fields.Atsakingas, komentarai: fields.Komentarai, atsakymas: fields.Atsakymas, uzdaryta: fields.Uzdaryta });
     closeEdit(); render();
   }catch(e){
