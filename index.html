@@ -73,6 +73,12 @@
   .track li.now{font-weight:800;color:var(--sc)}
   dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:14px;font-size:15px}
   dt{color:var(--muted)} dd{font-weight:600}
+  .mine-text{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+  .mine-text b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .mine-text p{white-space:pre-wrap;word-break:break-word}
+  .mine-text p.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .mine-text .idea{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted)}
+  .more{background:none;border:none;color:var(--acc-d);font:inherit;font-weight:600;font-size:14px;padding:6px 0 0;cursor:pointer}
   .answer{margin-top:14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--card));white-space:pre-wrap;word-break:break-word}
   .answer b{display:block;font-size:13px;color:var(--c);margin-bottom:2px}
   .mine{list-style:none}
@@ -219,7 +225,7 @@ const demo = {
   submit(b){
     const items = store.get('pas-demo', []);
     const hex = [...crypto.getRandomValues(new Uint8Array(6))].map(x => x.toString(16).padStart(2, '0')).join('');
-    const it = { nr: items.length + 1, kodas: fmtCode(hex), data: new Date().toISOString(), busena: 'Gauta', tipas: b.tipas, kategorija: b.kategorija, atsakymas: '' };
+    const it = { nr: items.length + 1, kodas: fmtCode(hex), data: new Date().toISOString(), busena: 'Gauta', tipas: b.tipas, kategorija: b.kategorija, padalinys: b.padalinys, aprasymas: b.aprasymas, sprendimas: b.sprendimas, atsakingas: '', terminas: '', atsakymas: '' };
     items.push(it); store.set('pas-demo', items);
     return { nr: it.nr, kodas: it.kodas };
   },
@@ -323,8 +329,23 @@ function renderStatus(r){
   const step = EIGA.indexOf(b);
   const track = step < 0 ? '' : `<ol class="track">${EIGA.map((s, i) =>
     `<li class="${i <= step ? 'on' : ''}${i === step ? ' now' : ''}" style="--sc:var(--st-${esc(s)})">${esc(s)}</li>`).join('')}</ol>`;
-  const rows = [['Nr.', r.nr], ['Pateikta', fmtDate(r.data)], ['Tipas', [r.tipas, r.kategorija].filter(Boolean).join(' · ')], ['Užbaigta', fmtDate(r.uzdaryta)]]
-    .filter(x => x[1]).map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('');
+  const atvira = ['Gauta', 'Vertinama', 'Vykdoma'].includes(b);
+  const rows = [
+    ['Nr.', r.nr],
+    ['Pateikta', fmtDate(r.data)],
+    ['Tipas', r.tipas],
+    ['Sritis', r.kategorija],
+    ['Padalinys', r.padalinys],
+    ['Sprendžia', r.atsakingas],
+    ['Planuojama iki', atvira ? fmtDate(r.terminas) : ''],
+    ['Užbaigta', atvira ? '' : fmtDate(r.uzdaryta)]
+  ].filter(x => x[1]).map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('');
+  const ilgas = (r.aprasymas || '').length > 240 || ((r.aprasymas || '').match(/\n/g) || []).length > 3;
+  const mano = r.aprasymas ? `<div class="mine-text"><b>Jūsų pranešimas</b>
+      <p class="${ilgas ? 'clamp' : ''}">${esc(r.aprasymas)}</p>
+      ${ilgas ? `<button class="more" onclick="const p=this.previousElementSibling;p.classList.toggle('clamp');this.textContent=p.classList.contains('clamp')?'Rodyti visą':'Suskleisti'">Rodyti visą</button>` : ''}
+      ${r.sprendimas ? `<p class="idea"><b>Jūsų siūlymas</b>${esc(r.sprendimas)}</p>` : ''}
+    </div>` : '';
   const head = b === 'Neįgyvendinama' ? 'Kodėl nebus įgyvendinta' : b === 'Užbaigta' ? 'Kas padaryta' : 'Atsakymas';
   $('stResult').innerHTML = `<div class="card st-card" style="--c:var(--st-${esc(b)},var(--acc))">
     <div class="st-head">
@@ -333,8 +354,9 @@ function renderStatus(r){
     </div>
     <div class="st-body">
       ${track}
-      <dl>${rows}</dl>
       ${r.atsakymas ? `<div class="answer"><b>${head}</b>${esc(r.atsakymas)}</div>` : ''}
+      <dl>${rows}</dl>
+      ${mano}
     </div>
   </div>`;
 }

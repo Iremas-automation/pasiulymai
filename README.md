@@ -94,10 +94,27 @@ Gautą URL įklijuokite į `index.html` → `SUBMIT_URL`.
        "kategorija":"@{first(body('Get_items')?['value'])?['Kategorija']?['Value']}",
        "busena":    "@{first(body('Get_items')?['value'])?['Busena']?['Value']}",
        "atsakymas": "@{first(body('Get_items')?['value'])?['Atsakymas']}",
-       "uzdaryta":  "@{first(body('Get_items')?['value'])?['Uzdaryta']}"
+       "uzdaryta":  "@{first(body('Get_items')?['value'])?['Uzdaryta']}",
+       "padalinys": "@{first(body('Get_items')?['value'])?['Padalinys']}",
+       "aprasymas": "@{first(body('Get_items')?['value'])?['Aprasymas']}",
+       "sprendimas":"@{first(body('Get_items')?['value'])?['Sprendimas']}",
+       "atsakingas":"@{first(body('Get_items')?['value'])?['Atsakingas']}",
+       "terminas":  "@{first(body('Get_items')?['value'])?['Terminas']}"
      }
      ```
-     **Jokių kitų laukų** (vardo, kontakto, aprašymo, komentarų) negrąžinkite.
+     **Vardo, kontakto ir vidinių komentarų** negrąžinkite.
+
+     ⚠️ Šiame SharePoint sąraše vidiniai stulpelių pavadinimai yra `field_N` (žr. lentelę žemiau): išraiškose naudokite juos.
+
+     | Stulpelis | Vidinis | | Stulpelis | Vidinis |
+     |---|---|---|---|---|
+     | Padalinys | field_1 | | Busena | field_8 |
+     | Tipas | field_2 | | Atsakingas | field_9 |
+     | Kategorija | field_3 | | Terminas | field_10 |
+     | Aprasymas | field_4 | | Komentarai | field_11 |
+     | Sprendimas | field_5 | | Atsakymas | field_12 |
+     | Vardas | field_6 | | Uzdaryta | field_13 |
+     | Kontaktas | field_7 | | | |
    - **If no:** Response 404.
 
 Gautą URL įklijuokite į `index.html` → `STATUS_URL`.
