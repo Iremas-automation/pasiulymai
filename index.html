@@ -7,134 +7,161 @@
 <title>Iremas – pasiūlymai ir pastebėjimai</title>
 <style>
   :root{
-    --bg:#f4f4f2;--card:#fff;--ink:#1c1c1c;--muted:#6b6b6b;--line:#e1e1de;
-    --acc:#e8640a;--acc-d:#c25509;--ok:#1e7e4a;--err:#c0392b;--r:12px;
+    --plienas:#e6e8ea;--lapas:#ffffff;--ink:#1a1c1e;--muted:#5f656b;--rule:#c9ced2;--rule2:#e3e6e8;
+    --acc:#e8640a;--acc-d:#c25509;--ok:#1e7e4a;--err:#b4321f;
     --st-Gauta:#6b7280;--st-Vertinama:#b7791f;--st-Vykdoma:#2563eb;--st-Užbaigta:#1e7e4a;--st-Neįgyvendinama:#9b3b33;
+    --disp:Bahnschrift,"DIN Alternate","DIN Condensed","Avenir Next Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow",sans-serif;
+    --body:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:Consolas,"SF Mono","Roboto Mono",monospace;
     color-scheme:light;
   }
   @media (prefers-color-scheme:dark){:root{
-    --bg:#141516;--card:#1e2022;--ink:#e8e8e6;--muted:#9a9a98;--line:#2e3134;--acc-d:#ff8a3d;
+    --plienas:#151719;--lapas:#1f2225;--ink:#e6e7e8;--muted:#9aa0a6;--rule:#3a3f44;--rule2:#2c3034;--acc-d:#ff8a3d;--err:#ec7360;
     --st-Gauta:#9aa0a8;--st-Vertinama:#e0a43a;--st-Vykdoma:#6b9cf5;--st-Užbaigta:#45b57a;--st-Neįgyvendinama:#e2716a;
     color-scheme:dark;
   }}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);
-       padding:max(16px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
-  main{max-width:560px;margin:0 auto}
-  header{display:flex;align-items:center;gap:10px;margin:4px 0 20px}
-  .mark{width:34px;height:34px;border-radius:8px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
-  header b{display:block;font-size:15px} header span{font-size:13px;color:var(--muted)}
-  .hbtns{margin-left:auto;display:flex;align-items:center;gap:6px}
-  .faq-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);
-       display:grid;place-items:center;font-weight:700;font-size:17px;text-decoration:none}
-  .faq-btn:hover{border-color:var(--acc);color:var(--acc-d)}
-  .faq details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
-  .faq summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:600;position:relative}
-  .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{content:'+';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--muted)}
-  .faq details[open] summary::after{content:'–'}
-  .faq .a{padding:0 16px 14px;color:var(--ink);font-size:15px}
-  .faq .a p+p{margin-top:8px}
-  .faq .sts{list-style:none;display:grid;gap:6px;margin-top:4px}
-  .faq .sts li{display:flex;align-items:center;gap:10px}
-  .faq .sts span{flex:none;display:inline-block;min-width:132px;text-align:center;padding:2px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:13px;background:var(--c)}
-  .back{background:none;border:none;color:var(--muted);font:inherit;font-size:15px;padding:8px;cursor:pointer}
-  h1{font-size:24px;line-height:1.25;margin-bottom:18px}
-  p.lead{color:var(--muted);margin-bottom:20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
-  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:var(--r);
-       font:inherit;font-weight:600;font-size:17px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+  html{background:var(--plienas)}
+  body{font:16px/1.5 var(--body);color:var(--ink);background:var(--plienas);border-top:6px solid var(--acc);
+       padding:max(14px,env(safe-area-inset-top)) 16px max(36px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+  main{max-width:600px;margin:0 auto}
+  a{color:inherit}
+  .word,h1,h2,.act strong,.st-word{font-stretch:semi-condensed}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+  /* Antraštė */
+  header{display:flex;align-items:baseline;gap:12px;padding:6px 0 14px;border-bottom:1px solid var(--rule);margin-bottom:22px}
+  .word{font:700 21px/1 var(--disp);letter-spacing:.06em}
+  .sub{font-size:14px;color:var(--muted);padding-left:12px;border-left:1px solid var(--rule);line-height:1.1}
+  .hlink{margin-left:auto;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  .hlink:hover{color:var(--ink)}
+  .back{display:inline-block;margin:-8px 0 10px;font-size:15px;color:var(--muted);text-decoration:none;padding:6px 0;background:none;border:none;font-family:inherit;cursor:pointer}
+  .back:hover{color:var(--ink)}
+  @media(max-width:420px){.sub{display:none}}
+
+  h1{font:700 30px/1.12 var(--disp);letter-spacing:.01em;margin-bottom:20px;max-width:18ch}
+  h2{font:700 19px/1.2 var(--disp);margin-bottom:8px}
+
+  /* Lapas */
+  .sheet{background:var(--lapas);border:1px solid var(--rule);margin-bottom:14px}
+  .row{padding:16px 18px;border-top:1px solid var(--rule2)}
+  .row:first-child{border-top:none}
+
+  /* Mygtukai */
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 18px;border-radius:2px;
+       font:600 17px/1.2 var(--body);cursor:pointer;border:2px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none}
   .btn+.btn{margin-top:10px}
   .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-  .btn.pri:active{background:var(--acc-d)}
+  .btn.pri:hover{background:var(--acc-d);border-color:var(--acc-d)}
   .btn:disabled{opacity:.6;cursor:wait}
-  .btn.big{min-height:76px;font-size:19px}
-  .btn small{display:block;font-weight:400;font-size:13px;opacity:.85}
-  .btn.big{flex-direction:column;gap:0}
-  label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
-  label .opt{font-weight:400;color:var(--muted)}
-  .f{margin-bottom:18px}
-  input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);
-       border-radius:10px;padding:12px;min-height:48px}
+  .act{display:block;text-align:left;padding:18px 20px;min-height:0}
+  .act strong{display:block;font:700 24px/1.1 var(--disp);letter-spacing:.01em}
+  .act span{display:block;font-size:14px;margin-top:4px;opacity:.85;font-weight:400}
+
+  /* Laukai */
+  label,.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+  .opt{font-weight:400;color:var(--muted)}
+  .f+.f{margin-top:18px}
+  input,select,textarea{width:100%;font:16px/1.4 var(--body);color:var(--ink);background:var(--lapas);border:1px solid var(--rule);
+       border-radius:2px;padding:11px 12px;min-height:48px}
   textarea{min-height:120px;resize:vertical}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
-  .bad{border-color:var(--err)!important}
-  .seg{display:flex;flex-wrap:wrap;gap:8px}
-  .seg input{position:absolute;opacity:0;pointer-events:none}
-  .seg label{margin:0;padding:10px 16px;min-height:46px;display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;
-       font-weight:600;cursor:pointer;background:var(--bg)}
-  .seg input:checked+label{background:var(--acc);border-color:var(--acc);color:#fff}
-  .seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:2px}
-  .seg.bad label{border-color:var(--err)}
-  .hint{font-size:13px;color:var(--muted);margin-top:4px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:var(--acc)}
+  .bad{border-color:var(--err)!important;box-shadow:inset 3px 0 0 var(--err)}
+  .note{font-size:14px;color:var(--muted);margin:-2px 0 14px}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  .code{font:700 30px/1.2 ui-monospace,"SF Mono",Consolas,monospace;letter-spacing:.04em;text-align:center;margin:10px 0 4px;word-break:break-all}
-  .center{text-align:center}
-  .ok-ico{width:52px;height:52px;border-radius:50%;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok);
-       display:grid;place-items:center;font-size:26px;font-weight:800;margin:0 auto 10px}
-  .pill{display:inline-block;padding:4px 12px;border-radius:999px;color:#fff;font-weight:700;font-size:14px;background:var(--c)}
-  .st-card{padding:0;overflow:hidden;border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
-  .st-head{background:var(--c);color:#fff;padding:16px 18px}
-  .st-head .big{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;line-height:1.2}
-  .st-head .ico{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:17px;flex:none}
-  .st-head .sub{font-size:15px;opacity:.92;margin-top:4px}
-  .st-body{padding:16px 18px;background:color-mix(in srgb,var(--c) 6%,var(--card))}
-  .track{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 4px;list-style:none}
-  .track li{font-size:12px;color:var(--muted);text-align:center}
-  .track li::before{content:'';display:block;height:8px;border-radius:4px;background:var(--line);margin-bottom:6px}
-  .track li.on::before{background:var(--sc)}
-  .track li.on{color:var(--ink)}
-  .track li.now{font-weight:800;color:var(--sc)}
-  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:14px;font-size:15px}
-  dt{color:var(--muted)} dd{font-weight:600}
-  .mine-text{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
-  .mine-text b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
-  .mine-text p{white-space:pre-wrap;word-break:break-word}
-  .mine-text p.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-  .mine-text .idea{margin-top:10px;padding:10px 12px;border-radius:8px;border-left:4px solid var(--st-Užbaigta);
-       background:color-mix(in srgb,var(--st-Užbaigta) 10%,var(--card));color:var(--ink)}
-  .mine-text .idea b{color:var(--st-Užbaigta)}
-  .more{background:none;border:none;color:var(--acc-d);font:inherit;font-weight:600;font-size:14px;padding:6px 0 0;cursor:pointer}
-  .answer{margin-top:14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--card));white-space:pre-wrap;word-break:break-word}
-  .answer b{display:block;font-size:13px;color:var(--c);margin-bottom:2px}
+
+  /* Tipas – sujungti jungikliai */
+  .seg{display:flex;border:1px solid var(--rule)}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{flex:1;margin:0;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;
+       font-weight:600;cursor:pointer;border-left:1px solid var(--rule);background:var(--lapas)}
+  .seg label:first-of-type{border-left:none}
+  .seg input:checked+label{background:var(--ink);color:var(--lapas)}
+  .seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:-2px}
+  .seg.bad{border-color:var(--err);box-shadow:inset 3px 0 0 var(--err)}
+
+  /* Pateikta */
+  .stub{border:2px dashed var(--rule);padding:16px;text-align:center;margin:14px 0 6px}
+  .stub small{display:block;font-size:14px;color:var(--muted)}
+  .code{font:700 28px/1.25 var(--mono);letter-spacing:.06em;white-space:nowrap}
+  .hint{font-size:14px;color:var(--muted)}
+
+  /* Būsena */
+  .st{border-left:8px solid var(--c)}
+  .st-top{padding:18px 18px 14px}
+  .st-word{font:700 32px/1 var(--disp);color:var(--c)}
+  .st-desc{margin-top:6px;color:var(--muted)}
+  .track{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;list-style:none;margin-top:16px}
+  .track li{font-size:12.5px;color:var(--muted);padding-top:7px;border-top:6px solid var(--rule2)}
+  .track li.on{border-top-color:var(--sc);color:var(--ink)}
+  .track li.now{font-weight:700}
+  .answer{white-space:pre-wrap;word-break:break-word}
+  .answer .lbl{color:var(--c);margin-bottom:2px}
+  dl{display:grid;grid-template-columns:max-content 1fr;font-size:15px}
+  dt,dd{padding:7px 0;border-top:1px solid var(--rule2)}
+  dt{color:var(--muted);padding-right:18px}
+  dd{font-weight:600}
+  dt:first-of-type,dd:first-of-type{border-top:none}
+  .quote{white-space:pre-wrap;word-break:break-word}
+  .quote.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .idea{margin-top:12px;padding-left:12px;border-left:3px solid var(--st-Užbaigta);white-space:pre-wrap;word-break:break-word}
+  .idea .lbl{color:var(--st-Užbaigta);margin-bottom:2px}
+  .more{background:none;border:none;color:var(--acc-d);font:600 14px var(--body);padding:6px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+  /* Mano pranešimai */
   .mine{list-style:none}
-  .mine li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+  .mine li{display:flex;align-items:center;border-top:1px solid var(--rule2)}
   .mine li:first-child{border-top:none}
-  .mine button{background:none;border:none;font:inherit;color:var(--ink);cursor:pointer;padding:12px 4px;text-align:left}
-  .mine .go{flex:1;font-family:ui-monospace,Consolas,monospace;font-weight:600}
-  .mine .go span{font-family:system-ui,sans-serif;font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
-  .mine .x{color:var(--muted);padding:12px}
-  .msg{padding:12px 14px;border-radius:10px;margin-top:12px;font-size:15px}
-  .msg.err{background:color-mix(in srgb,var(--err) 12%,var(--card));color:var(--err)}
-  .demo{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:20px}
-  .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
-       padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .mine button{background:none;border:none;font:inherit;color:var(--ink);cursor:pointer;padding:12px 0;text-align:left}
+  .mine .go{flex:1;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
+  .mine .go b{font:700 16px var(--mono);letter-spacing:.04em}
+  .mine .go span{font-size:14px;color:var(--muted)}
+  .mine .x{color:var(--muted);padding:12px 4px 12px 14px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+  /* DUK */
+  .faq{background:var(--lapas);border:1px solid var(--rule)}
+  .faq details{border-top:1px solid var(--rule2)}
+  .faq details:first-child{border-top:none}
+  .faq summary{list-style:none;cursor:pointer;padding:15px 46px 15px 18px;font-weight:600;position:relative}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'+';position:absolute;right:18px;top:50%;transform:translateY(-50%);font:400 22px var(--disp);color:var(--muted)}
+  .faq details[open] summary::after{content:'−'}
+  .faq .a{padding:0 18px 16px;font-size:15px}
+  .faq .a p+p{margin-top:8px}
+  .legend{list-style:none;display:grid;gap:8px}
+  .legend li{display:grid;grid-template-columns:14px 132px 1fr;gap:10px;align-items:baseline}
+  .legend i{width:12px;height:12px;background:var(--c);display:inline-block;transform:translateY(1px)}
+  .legend b{font-weight:700}
+
+  .msg{margin-top:12px;padding:10px 12px;border-left:4px solid var(--err);background:var(--lapas);color:var(--err);font-size:15px}
+  .demo{font-size:14px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px;margin-top:22px}
+  .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--lapas);
+       padding:10px 18px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.show{opacity:1}
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="mark">IR</div>
-    <div><b>UAB Iremas</b><span>Pasiūlymai ir pastebėjimai</span></div>
-    <div class="hbtns">
-      <button class="back" id="back" onclick="location.hash=''" hidden>← Atgal</button>
-      <a class="faq-btn" href="#duk" aria-label="Kaip tai veikia?" title="Kaip tai veikia?">?</a>
-    </div>
+    <span class="word">IREMAS</span>
+    <span class="sub">Pasiūlymai ir pastebėjimai</span>
+    <a class="hlink" id="faqLink" href="#duk">Kaip tai veikia</a>
   </header>
+  <button class="back" id="back" onclick="location.hash=''" hidden>‹ Atgal</button>
 
   <!-- PRADŽIA -->
   <section id="v-home">
-    <h1>Turite pasiūlymą ar pastebėjote problemą?</h1>
-    <a class="btn pri big" href="#pateikti">Pranešti<small>Problema, pasiūlymas ar klausimas</small></a>
-    <a class="btn big" href="#busena">Tikrinti būseną<small>Turiu kodą</small></a>
-    <div class="demo" id="demo" hidden>Bandomasis režimas: dalis funkcijų dar neprijungta prie SharePoint.</div>
+    <h1>Pastebėjote problemą ar turite pasiūlymą?</h1>
+    <a class="btn pri act" href="#pateikti"><strong>Pranešti</strong><span>Problema, pasiūlymas ar klausimas</span></a>
+    <a class="btn act" href="#busena"><strong>Tikrinti būseną</strong><span>Turiu sekimo kodą</span></a>
+    <p class="demo" id="demo" hidden>Bandomasis režimas: dalis funkcijų dar neprijungta prie SharePoint.</p>
   </section>
 
   <!-- DUK -->
   <section id="v-faq" hidden>
-    <h1>Kaip tai veikia?</h1>
+    <h1>Kaip tai veikia</h1>
     <div class="faq">
       <details open><summary>Kam skirta ši forma?</summary><div class="a">
         <p>Pranešti apie problemą darbe, pasiūlyti, ką galima pagerinti, arba užduoti klausimą. Kiekvienas pranešimas užregistruojamas ir perduodamas atsakingam darbuotojui.</p></div></details>
@@ -148,17 +175,17 @@
         <p>Pateikus pranešimą, gaunate kodą, pvz. <b>3F9A-0C21-B7E4</b>. Su juo per <b>Tikrinti būseną</b> matysite, kas vyksta su jūsų pranešimu, ir atsakingų darbuotojų atsakymą.</p>
         <p>Šiame įrenginyje kodai įsimenami automatiškai. Jei nurodėte el. paštą, kodą rasite ir laiške.</p></div></details>
       <details><summary>Ką reiškia būsenos?</summary><div class="a">
-        <ul class="sts">
-          <li><span style="--c:var(--st-Gauta)">Gauta</span>Pranešimas užregistruotas, laukia peržiūros</li>
-          <li><span style="--c:var(--st-Vertinama)">Vertinama</span>Ieškoma sprendimo</li>
-          <li><span style="--c:var(--st-Vykdoma)">Vykdoma</span>Sprendimas įgyvendinamas</li>
-          <li><span style="--c:var(--st-Užbaigta)">Užbaigta</span>Padaryta</li>
-          <li><span style="--c:var(--st-Neįgyvendinama)">Neįgyvendinama</span>Nebus įgyvendinta, priežastis nurodoma atsakyme</li>
+        <ul class="legend">
+          <li style="--c:var(--st-Gauta)"><i></i><b>Gauta</b><span>Užregistruota, laukia peržiūros</span></li>
+          <li style="--c:var(--st-Vertinama)"><i></i><b>Vertinama</b><span>Ieškoma sprendimo</span></li>
+          <li style="--c:var(--st-Vykdoma)"><i></i><b>Vykdoma</b><span>Sprendimas įgyvendinamas</span></li>
+          <li style="--c:var(--st-Užbaigta)"><i></i><b>Užbaigta</b><span>Padaryta</span></li>
+          <li style="--c:var(--st-Neįgyvendinama)"><i></i><b>Neįgyvendinama</b><span>Nebus įgyvendinta, priežastis nurodoma atsakyme</span></li>
         </ul></div></details>
       <details><summary>Kaip sužinosiu, kad kas nors pasikeitė?</summary><div class="a">
         <p>Jei nurodėte el. paštą, gausite laišką kiekvieną kartą pasikeitus būsenai. Kitu atveju būseną tikrinkite patys su kodu.</p></div></details>
       <details><summary>Pamečiau kodą. Ką daryti?</summary><div class="a">
-        <p>Jei nurodėte el. paštą, kodas yra registracijos laiške. Jei ne, deja, pranešimo rasti nepavyks. Galite pateikti jį iš naujo.</p></div></details>
+        <p>Jei nurodėte el. paštą, kodas yra registracijos laiške. Jei ne, pranešimo rasti nepavyks, tad galite pateikti jį iš naujo.</p></div></details>
       <details><summary>Ar galiu pranešti ne iš darbo?</summary><div class="a">
         <p>Taip. Puslapis veikia bet kur: telefone, kompiuteryje, namuose ar darbe.</p></div></details>
     </div>
@@ -167,40 +194,23 @@
   <!-- FORMA -->
   <section id="v-form" hidden>
     <h1>Pranešti</h1>
-    <div class="card">
-      <div class="f">
-        <label>Tipas</label>
-        <div class="seg" id="tipas"></div>
+    <div class="sheet">
+      <div class="row">
+        <div class="f"><span class="lbl" id="tipasLbl">Tipas</span><div class="seg" id="tipas" role="radiogroup" aria-labelledby="tipasLbl"></div></div>
+        <div class="f"><label for="kategorija">Sritis</label><select id="kategorija"></select></div>
+        <div class="f"><label for="padalinys">Padalinys ar cechas</label><input id="padalinys" maxlength="100" autocomplete="off" placeholder="pvz. Suvirinimo cechas"></div>
       </div>
-      <div class="f">
-        <label for="kategorija">Sritis</label>
-        <select id="kategorija"></select>
+      <div class="row">
+        <div class="f"><label for="aprasymas">Kas vyksta arba ką siūlote?</label><textarea id="aprasymas" maxlength="2000"></textarea></div>
+        <div class="f"><label for="sprendimas">Koks galėtų būti sprendimas? <span class="opt">Nebūtina</span></label><textarea id="sprendimas" maxlength="2000" style="min-height:84px"></textarea></div>
       </div>
-      <div class="f">
-        <label for="padalinys">Padalinys / cechas</label>
-        <input id="padalinys" maxlength="100" autocomplete="off" placeholder="pvz. Suvirinimo cechas">
+      <div class="row">
+        <h2>Kontaktai <span class="opt" style="font:400 15px var(--body)">Nebūtina</span></h2>
+        <p class="note">Tik jei norite atsakymo el. paštu. Mato tik atsakingi darbuotojai.</p>
+        <div class="f"><label for="vardas">Vardas, pavardė</label><input id="vardas" maxlength="100" autocomplete="name"></div>
+        <div class="f"><label for="kontaktas">El. paštas arba telefonas</label><input id="kontaktas" maxlength="100" autocomplete="email"></div>
+        <div class="hp" aria-hidden="true"><input id="web" tabindex="-1" autocomplete="off"></div>
       </div>
-      <div class="f">
-        <label for="aprasymas">Kas vyksta arba ką siūlote?</label>
-        <textarea id="aprasymas" maxlength="2000"></textarea>
-      </div>
-      <div class="f" style="margin-bottom:0">
-        <label for="sprendimas">Koks galėtų būti sprendimas? <span class="opt">(nebūtina)</span></label>
-        <textarea id="sprendimas" maxlength="2000" style="min-height:80px"></textarea>
-      </div>
-    </div>
-    <div class="card">
-      <label style="margin-bottom:2px">Kontaktai <span class="opt">(nebūtina)</span></label>
-      <p class="hint" style="margin:0 0 14px">Tik jei norite, kad su jumis susisiektų. Mato tik atsakingi darbuotojai.</p>
-      <div class="f">
-        <label for="vardas">Vardas, pavardė</label>
-        <input id="vardas" maxlength="100" autocomplete="name">
-      </div>
-      <div class="f" style="margin-bottom:0">
-        <label for="kontaktas">El. paštas arba telefonas</label>
-        <input id="kontaktas" maxlength="100" autocomplete="email">
-      </div>
-      <div class="hp" aria-hidden="true"><input id="web" tabindex="-1" autocomplete="off"></div>
     </div>
     <button class="btn pri" id="send" onclick="submitForm()">Pateikti</button>
     <div id="formMsg"></div>
@@ -208,34 +218,33 @@
 
   <!-- PATEIKTA -->
   <section id="v-done" hidden>
-    <div class="card center">
-      <div class="ok-ico">✓</div>
-      <h1>Gauta, ačiū!</h1>
-      <p class="hint" style="font-size:15px">Jūsų kodas būsenai sekti:</p>
-      <div class="code" id="doneCode">—</div>
-      <p class="hint">Išsaugokite jį. Šiame įrenginyje jis jau įsimintas.</p>
-    </div>
+    <h1>Pranešimas užregistruotas</h1>
+    <div class="sheet"><div class="row">
+      <p>Ačiū. Su šiuo kodu galėsite matyti, kas vyksta su jūsų pranešimu.</p>
+      <div class="stub"><small>Sekimo kodas</small><div class="code" id="doneCode">—</div></div>
+      <p class="hint">Kodas įsimintas šiame įrenginyje.</p>
+    </div></div>
     <button class="btn pri" onclick="copyCode()">Kopijuoti kodą</button>
-    <button class="btn" onclick="shareLink()">Išsisaugoti nuorodą</button>
+    <button class="btn" onclick="shareLink()">Išsaugoti nuorodą</button>
     <button class="btn" onclick="location.hash='busena/'+doneCode">Žiūrėti būseną</button>
   </section>
 
   <!-- BŪSENA -->
   <section id="v-status" hidden>
     <h1>Tikrinti būseną</h1>
-    <div class="card">
-      <label for="kodas">Kodas</label>
+    <div class="sheet"><div class="row">
+      <label for="kodas">Sekimo kodas</label>
       <input id="kodas" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false"
-             placeholder="XXXX-XXXX-XXXX" maxlength="14" style="font-family:ui-monospace,Consolas,monospace;font-size:20px;letter-spacing:.05em"
+             placeholder="XXXX-XXXX-XXXX" maxlength="14" style="font:700 21px var(--mono);letter-spacing:.06em"
              oninput="this.value=fmtCode(this.value)" onkeydown="if(event.key==='Enter')checkStatus()">
       <button class="btn pri" style="margin-top:12px" id="chk" onclick="checkStatus()">Tikrinti</button>
       <div id="stMsg"></div>
-    </div>
+    </div></div>
     <div id="stResult"></div>
-    <div class="card" id="mineCard" hidden>
-      <label>Mano pranešimai šiame įrenginyje</label>
+    <div class="sheet" id="mineCard" hidden><div class="row">
+      <h2>Pateikta iš šio įrenginio</h2>
       <ul class="mine" id="mine"></ul>
-    </div>
+    </div></div>
   </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -261,7 +270,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
-function msg(id, text){ $(id).innerHTML = text ? `<div class="msg err">${esc(text)}</div>` : ''; }
+function msg(id, text){ $(id).innerHTML = text ? `<div class="msg" role="alert">${esc(text)}</div>` : ''; }
 
 async function post(url, body){
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -287,7 +296,7 @@ function route(){
   const h = decodeURIComponent(location.hash.slice(1));
   const view = h === 'duk' ? 'faq' : h === 'pateikti' ? 'form' : h === 'gauta' && doneCode ? 'done' : h.startsWith('busena') ? 'status' : 'home';
   ['home', 'form', 'done', 'status', 'faq'].forEach(v => $('v-' + v).hidden = v !== view);
-  document.querySelector('.faq-btn').hidden = view === 'faq';
+  $('faqLink').hidden = view === 'faq';
   $('back').hidden = view === 'home';
   if(view === 'status'){
     renderMine();
@@ -374,7 +383,6 @@ async function checkStatus(){
 }
 
 const PAAISKINIMAS = { 'Gauta':'Laukia peržiūros', 'Vertinama':'Ieškoma sprendimo', 'Vykdoma':'Sprendimas įgyvendinamas', 'Užbaigta':'Padaryta', 'Neįgyvendinama':'Nebus įgyvendinta' };
-const IKONA = { 'Gauta':'✉', 'Vertinama':'🔍', 'Vykdoma':'⚙', 'Užbaigta':'✓', 'Neįgyvendinama':'✕' };
 function renderStatus(r){
   const b = r.busena || 'Gauta';
   const step = EIGA.indexOf(b);
@@ -392,23 +400,21 @@ function renderStatus(r){
     ['Užbaigta', atvira ? '' : fmtDate(r.uzdaryta)]
   ].filter(x => x[1]).map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('');
   const ilgas = (r.aprasymas || '').length > 240 || ((r.aprasymas || '').match(/\n/g) || []).length > 3;
-  const mano = r.aprasymas ? `<div class="mine-text"><b>Jūsų pranešimas</b>
-      <p class="${ilgas ? 'clamp' : ''}">${esc(r.aprasymas)}</p>
+  const mano = r.aprasymas ? `<div class="row"><span class="lbl">Jūsų pranešimas</span>
+      <p class="quote${ilgas ? ' clamp' : ''}">${esc(r.aprasymas)}</p>
       ${ilgas ? `<button class="more" onclick="const p=this.previousElementSibling;p.classList.toggle('clamp');this.textContent=p.classList.contains('clamp')?'Rodyti visą':'Suskleisti'">Rodyti visą</button>` : ''}
-      ${r.sprendimas ? `<p class="idea"><b>💡 Jūsų siūlymas</b>${esc(r.sprendimas)}</p>` : ''}
+      ${r.sprendimas ? `<div class="idea"><span class="lbl">Jūsų siūlymas</span>${esc(r.sprendimas)}</div>` : ''}
     </div>` : '';
   const head = b === 'Neįgyvendinama' ? 'Kodėl nebus įgyvendinta' : b === 'Užbaigta' ? 'Kas padaryta' : 'Atsakymas';
-  $('stResult').innerHTML = `<div class="card st-card" style="--c:var(--st-${esc(b)},var(--acc))">
-    <div class="st-head">
-      <div class="big"><span class="ico">${IKONA[b] || '•'}</span>${esc(b)}</div>
-      <div class="sub">${esc(PAAISKINIMAS[b] || '')}</div>
-    </div>
-    <div class="st-body">
+  $('stResult').innerHTML = `<div class="sheet st" style="--c:var(--st-${esc(b)},var(--acc))">
+    <div class="st-top">
+      <div class="st-word">${esc(b)}</div>
+      <div class="st-desc">${esc(PAAISKINIMAS[b] || '')}</div>
       ${track}
-      ${r.atsakymas ? `<div class="answer"><b>${head}</b>${esc(r.atsakymas)}</div>` : ''}
-      <dl>${rows}</dl>
-      ${mano}
     </div>
+    ${r.atsakymas ? `<div class="row answer"><span class="lbl">${head}</span>${esc(r.atsakymas)}</div>` : ''}
+    <div class="row"><dl>${rows}</dl></div>
+    ${mano}
   </div>`;
 }
 
@@ -416,8 +422,8 @@ function renderMine(){
   const mine = store.get('pas-mano', []);
   $('mineCard').hidden = !mine.length;
   $('mine').innerHTML = mine.map(m => `<li>
-    <button class="go" onclick="location.hash='busena/${esc(m.kodas)}'">${esc(m.kodas)}<span>${esc(m.tipas || '')} · ${esc(fmtDate(m.data))}</span></button>
-    <button class="x" onclick="forget('${esc(m.kodas)}')" aria-label="Pamiršti">✕</button></li>`).join('');
+    <button class="go" onclick="location.hash='busena/${esc(m.kodas)}'"><b>${esc(m.kodas)}</b><span>${esc(m.tipas || '')}</span><span>${esc(fmtDate(m.data))}</span></button>
+    <button class="x" onclick="forget('${esc(m.kodas)}')" aria-label="Pamiršti ${esc(m.kodas)}">Pamiršti</button></li>`).join('');
 }
 function forget(k){ store.set('pas-mano', store.get('pas-mano', []).filter(m => m.kodas !== k)); renderMine(); }
 
