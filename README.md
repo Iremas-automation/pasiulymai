@@ -19,7 +19,7 @@ Stulpelius kurkite **iš pradžių su pavadinimu be lietuviškų raidžių** (ta
 | `Title` | Vienos eilutės tekstas | Pervadinkite rodomą pavadinimą į **Kodas**. Settings → Indexed columns → indeksuokite. |
 | `Padalinys` | Vienos eilutės tekstas | |
 | `Tipas` | Pasirinkimas | Problema, Pasiūlymas, Klausimas |
-| `Kategorija` | Pasirinkimas | Darbo organizavimas, Įrankiai / priemonės, Sauga / darbo sąlygos, Komunikacija, Atlygis / įvertinimas, Kita |
+| `Kategorija` | Pasirinkimas | Darbo organizavimas, Įrankiai / priemonės, Sauga / darbo sąlygos, Komunikacija, Atlygis / įvertinimas, Bendruomenė ir iniciatyvos, Kita |
 | `Aprasymas` | Kelių eilučių tekstas | **Paprastas tekstas** (ne „rich text“) |
 | `Sprendimas` | Kelių eilučių tekstas | Paprastas tekstas |
 | `Vardas` | Vienos eilutės tekstas | |
@@ -57,7 +57,7 @@ Stulpelius kurkite **iš pradžių su pavadinimu be lietuviškų raidžių** (ta
    and(
      empty(coalesce(triggerBody()?['web'],'')),
      contains(createArray('Problema','Pasiūlymas','Klausimas'), coalesce(triggerBody()?['tipas'],'')),
-     contains(createArray('Darbo organizavimas','Įrankiai / priemonės','Sauga / darbo sąlygos','Komunikacija','Atlygis / įvertinimas','Kita'), coalesce(triggerBody()?['kategorija'],'')),
+     contains(createArray('Darbo organizavimas','Įrankiai / priemonės','Sauga / darbo sąlygos','Komunikacija','Atlygis / įvertinimas','Bendruomenė ir iniciatyvos','Kita'), coalesce(triggerBody()?['kategorija'],'')),
      greater(length(trim(coalesce(triggerBody()?['padalinys'],''))), 0),
      greater(length(trim(coalesce(triggerBody()?['aprasymas'],''))), 0),
      lessOrEquals(length(coalesce(triggerBody()?['aprasymas'],'')), 2000),
