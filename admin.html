@@ -78,6 +78,7 @@
   .datebox{position:relative;display:flex;gap:6px}
   .datebox .cal{flex:none;width:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:18px;cursor:pointer}
   #eTerminasPick{position:absolute;right:0;bottom:0;width:46px;height:46px;opacity:0;pointer-events:none}
+  .hint-err{font-size:13px;color:var(--err);margin-top:6px}
   .ask-note{color:var(--muted);font-size:14px;margin:-4px 0 14px}
   .ask-note b{color:var(--ink)}
   .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
@@ -121,7 +122,10 @@
         <button type="button" class="cal" onclick="pickDate()" aria-label="Pasirinkti datą kalendoriuje">📅</button>
         <input type="date" id="eTerminasPick" tabindex="-1" aria-hidden="true" onchange="$('eTerminas').value=this.value"></div></div>
     </div>
-    <div class="f"><label for="eAtsakingas">Atsakingas</label><input id="eAtsakingas" maxlength="100"></div>
+    <div class="f"><label for="eAtsSel">Atsakingas</label>
+      <select id="eAtsSel" onchange="atsChanged()"></select>
+      <input id="eAtsEmail" type="email" inputmode="email" autocomplete="off" maxlength="100" placeholder="v.pavarde@iremas.lt" style="margin-top:8px" hidden>
+      <div class="hint-err" id="atsErr" hidden></div></div>
     <div class="f"><label for="eKomentarai">Vidiniai komentarai <span class="h">– mato tik administratoriai</span></label><textarea id="eKomentarai"></textarea></div>
     <div class="f"><label for="eAtsakymas">Atsakymas pateikėjui <span class="h">– matomas pagal kodą</span></label><textarea id="eAtsakymas"></textarea></div>
     <div class="foot">
@@ -218,7 +222,8 @@ async function sp(url, opts = {}){
   return j;
 }
 // Stulpelių vidiniai pavadinimai nuskaitomi iš sąrašo: tinka ir tada, kai SharePoint juos sukūrė kitaip
-const COLS = ['Padalinys','Tipas','Kategorija','Aprasymas','Sprendimas','Vardas','Kontaktas','Busena','Atsakingas','Terminas','Komentarai','Atsakymas','Uzdaryta'];
+const COLS = ['Padalinys','Tipas','Kategorija','Aprasymas','Sprendimas','Vardas','Kontaktas','Busena','Atsakingas','AtsakingasEmail','Terminas','Komentarai','Atsakymas','Uzdaryta'];
+const OPTIONAL = ['AtsakingasEmail'];          // jei stulpelio nėra – veikia ir be jo
 let F = null;                       // rodomas pavadinimas → vidinis pavadinimas
 async function fieldMap(){
   if(F) return F;
@@ -232,6 +237,65 @@ async function fieldMap(){
   if(missing.length) console.warn('Sąraše nerasti stulpeliai:', missing);
   return F;
 }
+
+// ═════════ ATSAKINGI (atskiras SharePoint sąrašas „Atsakingi“: Title = vardas, ElPastas) ═════════
+const ATS_LIST = `${SITE_URL}/_api/web/lists/getbytitle('Atsakingi')`;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+let ATS = [], atsErr = '';
+async function loadAtsakingi(){
+  try{
+    const f = await sp(`${ATS_LIST}/fields?$select=Title,InternalName&$filter=Hidden eq false`);
+    const col = (f.value.find(x => x.InternalName === 'ElPastas') ||
+                 f.value.find(x => /^(el\.?\s*pa[šs]tas|elpastas|e-?mail)$/i.test(x.Title.trim())))?.InternalName;
+    if(!col) throw new Error('sąraše „Atsakingi“ nerastas stulpelis ElPastas');
+    const j = await sp(`${ATS_LIST}/items?$select=Title,${col}&$top=500`);
+    ATS = j.value.map(x => ({ vardas: (x.Title || '').trim(), email: (x[col] || '').trim().toLowerCase() }))
+                 .filter(x => x.vardas && x.email)
+                 .sort((a, b) => a.vardas.localeCompare(b.vardas, 'lt'));
+    atsErr = '';
+  }catch(e){ ATS = []; atsErr = e.message; console.warn('Atsakingi:', e); }
+}
+// v.pavarde@iremas.lt → „V. Pavarde“
+function nameFromEmail(e){
+  const parts = e.split('@')[0].split(/[._-]+/).filter(Boolean);
+  const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+  if(parts.length < 2) return cap(parts[0] || e);
+  return cap(parts[0]).charAt(0) + '. ' + parts.slice(1).map(cap).join(' ');
+}
+function fillAts(r){
+  const sel = $('eAtsSel');
+  const match = ATS.find(a => r.atsakingasEmail && a.email === r.atsakingasEmail.toLowerCase()) || ATS.find(a => a.vardas === r.atsakingas);
+  let opts = '<option value="">— Nepaskirta —</option>' + ATS.map(a => `<option value="${esc(a.email)}">${esc(a.vardas)}</option>`).join('');
+  let current = '';
+  if(match) current = match.email;
+  else if(r.atsakingasEmail){ current = '__kitas'; }
+  else if(r.atsakingas){ opts += `<option value="__senas">${esc(r.atsakingas)}</option>`; current = '__senas'; }
+  opts += '<option value="__kitas">Kitas (įvesti el. paštą)…</option>';
+  sel.innerHTML = opts;
+  sel.value = current;
+  $('eAtsEmail').value = current === '__kitas' ? r.atsakingasEmail : '';
+  $('atsErr').hidden = !atsErr; $('atsErr').textContent = atsErr ? 'Atsakingų sąrašas neįkeltas: ' + atsErr : '';
+  atsChanged(false);
+}
+function atsChanged(focus = true){
+  const kitas = $('eAtsSel').value === '__kitas';
+  $('eAtsEmail').hidden = !kitas;
+  if(kitas && focus) $('eAtsEmail').focus();
+}
+// Grąžina { vardas, email } arba null, jei el. paštas neteisingas
+function readAts(r){
+  const v = $('eAtsSel').value;
+  if(v === '') return { vardas: '', email: '' };
+  if(v === '__senas') return { vardas: r.atsakingas, email: r.atsakingasEmail || '' };
+  if(v === '__kitas'){
+    const e = $('eAtsEmail').value.trim().toLowerCase();
+    if(!EMAIL_RE.test(e)) return null;
+    const known = ATS.find(a => a.email === e);
+    return { vardas: known ? known.vardas : nameFromEmail(e), email: e };
+  }
+  const a = ATS.find(x => x.email === v);
+  return { vardas: a.vardas, email: a.email };
+}
 const val = (f, c) => F[c] ? f[F[c]] : undefined;
 
 // ═════════ DUOMENYS ═════════
@@ -242,7 +306,7 @@ function map(f){
   return {
     id: String(f.ID), kodas: f.Title || '', data: f.Created, padalinys: v('Padalinys') || '', tipas: v('Tipas') || '', kategorija: v('Kategorija') || '',
     aprasymas: v('Aprasymas') || '', sprendimas: v('Sprendimas') || '', vardas: v('Vardas') || '', kontaktas: v('Kontaktas') || '',
-    busena: v('Busena') || 'Gauta', atsakingas: v('Atsakingas') || '', terminas: v('Terminas') || null,
+    busena: v('Busena') || 'Gauta', atsakingas: v('Atsakingas') || '', atsakingasEmail: v('AtsakingasEmail') || '', terminas: v('Terminas') || null,
     komentarai: v('Komentarai') || '', atsakymas: v('Atsakymas') || '', uzdaryta: v('Uzdaryta') || null
   };
 }
@@ -257,7 +321,7 @@ async function load(){
     while(url){ const j = await sp(url); all = all.concat(j.value); url = j['odata.nextLink']; }
     recs = all.map(map).sort((a, b) => Number(b.id) - Number(a.id));
     render();
-    const missing = COLS.filter(c => !F[c]);
+    const missing = COLS.filter(c => !F[c] && !OPTIONAL.includes(c));
     if(missing.length) $('list').insertAdjacentHTML('afterbegin',
       `<div class="card" style="border-color:var(--err);color:var(--err)">Sąraše nerasti stulpeliai: <b>${esc(missing.join(', '))}</b>. Jų reikšmės nebus rodomos ir nebus saugomos.</div>`);
   }catch(e){
@@ -268,7 +332,7 @@ async function load(){
 
 function render(){
   const q = $('q').value.trim().toLowerCase();
-  const pool = recs.filter(r => !q || [r.id, r.aprasymas, r.sprendimas, r.padalinys, r.tipas, r.kategorija, r.vardas, r.kontaktas, r.atsakingas, r.kodas]
+  const pool = recs.filter(r => !q || [r.id, r.aprasymas, r.sprendimas, r.padalinys, r.tipas, r.kategorija, r.vardas, r.kontaktas, r.atsakingas, r.atsakingasEmail, r.kodas]
     .join(' ').toLowerCase().includes(q));
   $('tabs').innerHTML = TABS.map(t => `<button class="${t.id === tab ? 'on' : ''}" onclick="tab='${t.id}';render()">${t.label}<span class="c">${pool.filter(t.test).length}</span></button>`).join('');
   let shown = pool.filter(TABS.find(t => t.id === tab).test);
@@ -304,7 +368,7 @@ function openEdit(id){
     block('Sekimo kodas', r.kodas);
   $('eBusena').value = r.busena;
   $('eTerminas').value = toInput(r.terminas);
-  $('eAtsakingas').value = r.atsakingas;
+  fillAts(r);
   $('eKomentarai').value = r.komentarai;
   $('eAtsakymas').value = r.atsakymas;
   $('sheet').hidden = false;
@@ -337,15 +401,18 @@ async function save(){
   const r = editing; if(!r) return;
   const busena = $('eBusena').value;
   if(!validDate($('eTerminas').value.trim())){ alert('Terminas turi būti formatu yyyy-mm-dd, pvz. 2026-12-31.'); $('eTerminas').focus(); return; }
+  const ats = readAts(r);
+  if(!ats){ alert('Įveskite teisingą atsakingo el. paštą, pvz. v.pavarde@iremas.lt.'); $('eAtsEmail').focus(); return; }
   const atvira = ATVIROS.includes(busena);
   const fields = {
     Busena: busena,
     Terminas: toIso($('eTerminas').value.trim()),
-    Atsakingas: $('eAtsakingas').value.trim(),
+    Atsakingas: ats.vardas,
     Komentarai: $('eKomentarai').value.trim(),
     Atsakymas: $('eAtsakymas').value.trim(),
     Uzdaryta: atvira ? null : (r.uzdaryta || new Date().toISOString())
   };
+  if(F.AtsakingasEmail) fields.AtsakingasEmail = ats.email;
   if(busena !== r.busena){
     const kom = await askComment(r, busena);
     if(kom === null) return;
@@ -377,6 +444,7 @@ async function save(){
   $('whoName').textContent = account.name || account.username;
   $('who').hidden = false;
   $('v-app').hidden = false;
+  loadAtsakingi();
   load();
   setInterval(() => { if(!document.hidden && $('sheet').hidden) load(); }, 120000);
 })();

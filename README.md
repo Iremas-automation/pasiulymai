@@ -33,6 +33,11 @@ Stulpelius kurkite **iš pradžių su pavadinimu be lietuviškų raidžių** (ta
 
 **Teisės:** sąrašui nutraukite paveldėjimą ir palikite prieigą tik atsakingų grupei ir flow servisinei paskyrai.
 
+### Papildomai: atsakingieji
+
+- Sąraše **Pasiulymai** pridėkite stulpelį **AtsakingasEmail** (Single line of text). Jame saugomas atsakingo el. paštas, o `Atsakingas` – vardas (rodomas viešai „Sprendžia“).
+- Sukurkite sąrašą **Atsakingi**: `Title` = vardas (pvz. „M. Petraitis“), `ElPastas` = el. paštas. Admin puslapyje jie rodomi kaip pasirinkimas, yra ir „Kitas (įvesti el. paštą)…“.
+
 ---
 
 ## 2. Flow „Pasiūlymai – pateikimas“
