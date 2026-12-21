@@ -136,3 +136,22 @@ Gautą URL įklijuokite į `index.html` → `STATUS_URL`.
    Vartotojas vis tiek mato tik tai, ką jam leidžia SharePoint teisės.
 4. Enterprise applications → ši app → Properties → **Assignment required = Yes**, Users and groups → pridėkite atsakingų grupę.
 5. Client ID ir Tenant ID įrašykite į `admin.html` viršuje.
+
+---
+
+## 5. Apsauga nuo robotų (Cloudflare Turnstile)
+
+Puslapis prie abiejų užklausų prideda lauką `ts` (Turnstile tokeną). Abiejuose flow'uose, **iškart po trigger'io**:
+
+1. Trigger'io schemoje pridėkite `"ts":{"type":"string"}`.
+2. **Condition** `Yra tokenas`: kairė (fx) `if(empty(coalesce(triggerBody()?['ts'],'')),'ne','taip')`, *is equal to* `taip`.
+   - False: **Response** 403 `{"error":"Patikra nepavyko"}` → **Terminate** (Succeeded).
+3. **HTTP** (pervadinkite į `Turnstile`): POST `https://challenges.cloudflare.com/turnstile/v0/siteverify`
+   - Headers: `Content-Type` = `application/x-www-form-urlencoded`
+   - Body: `secret=SLAPTAS_RAKTAS&response=@{encodeUriComponent(triggerBody()?['ts'])}`
+   - Settings → **Secure inputs** ir **Secure outputs**: On (raktas nesimatys run history).
+4. **Condition** `Turnstile OK`: kairė (fx) `if(equals(body('Turnstile')?['success'],true),'taip','ne')`, *is equal to* `taip`.
+   - False: **Response** 403 `{"error":"Patikra nepavyko"}` → **Terminate** (Succeeded).
+5. Toliau – esami veiksmai be pakeitimų.
+
+Slaptas raktas (Secret key) – tik flow'e, niekada ne puslapyje ar repo.

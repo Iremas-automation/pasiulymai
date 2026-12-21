@@ -156,6 +156,7 @@
   .legend i{width:12px;height:12px;background:var(--c);display:inline-block;transform:translateY(1px)}
   .legend b{font-weight:700}
 
+  .ts:not(:empty){margin:4px 0 12px}
   .msg{margin-top:12px;padding:10px 12px;border-left:4px solid var(--err);background:var(--lapas2);color:var(--err);font-size:15px}
   .demo{font-size:14px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px;margin-top:22px}
   .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--lapas);
@@ -245,6 +246,7 @@
         <div class="hp" aria-hidden="true"><input id="web" tabindex="-1" autocomplete="off"></div>
       </div>
     </div>
+    <div class="ts" id="tsForm"></div>
     <button class="btn pri" id="send" onclick="submitForm()">Pateikti</button>
     <div id="formMsg"></div>
   </section>
@@ -270,6 +272,7 @@
       <input id="kodas" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false"
              placeholder="XXXX-XXXX-XXXX" maxlength="14" style="font:700 21px var(--mono);letter-spacing:.06em"
              oninput="this.value=fmtCode(this.value)" onkeydown="if(event.key==='Enter')checkStatus()">
+      <div class="ts" id="tsStatus"></div>
       <button class="btn pri" style="margin-top:12px" id="chk" onclick="checkStatus()">Tikrinti</button>
       <div id="stMsg"></div>
     </div></div>
@@ -288,6 +291,9 @@
 const SUBMIT_URL = 'https://defaultf300c84f87f04d9e82841e36dbe06f.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/05/workflows/ddec8a589a544101b583145a1a082e67/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=p_2lcfV9LSxAsU2J4U7oZYxCNtlwednwjfYAUbBhjt4';
 const STATUS_URL = 'https://defaultf300c84f87f04d9e82841e36dbe06f.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/6d0310e00f2d4d2cb63fa4a53b5b0a93/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=xM5SkOGruSGIunex7P7L2fsIHTAdkjpgS5BInfU930s';
 
+// Cloudflare Turnstile (apsauga nuo robotų). Site key viešas; slaptas raktas – tik flow'uose.
+const TS_SITEKEY = '0x4AAAAAAG6aDTGmtPAAsX1D';
+
 const TIPAI = ['Problema', 'Pasiūlymas', 'Klausimas'];
 const KATEGORIJOS = ['Darbo organizavimas', 'Įrankiai / priemonės', 'Sauga / darbo sąlygos', 'Komunikacija', 'Atlygis / įvertinimas', 'Kita'];
 const EIGA = ['Gauta', 'Vertinama', 'Vykdoma', 'Užbaigta'];
@@ -304,6 +310,34 @@ const store = {
 };
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
 function msg(id, text){ $(id).innerHTML = text ? `<div class="msg" role="alert">${esc(text)}</div>` : ''; }
+
+// ═════════ TURNSTILE ═════════
+if(TS_SITEKEY && !(DEMO_SUBMIT && DEMO_STATUS)){
+  const sc = document.createElement('script');
+  sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  sc.async = true; document.head.appendChild(sc);
+}
+const tsWidgets = {};
+async function tsToken(el){
+  if(!TS_SITEKEY) return '';
+  for(let i = 0; !window.turnstile && i < 100; i++) await new Promise(r => setTimeout(r, 100));
+  if(!window.turnstile) throw new Error('TS_LOAD');
+  if(tsWidgets[el] !== undefined){ try{ turnstile.remove(tsWidgets[el]); }catch{} }
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error('TS_TIMEOUT')), 120000);
+    tsWidgets[el] = turnstile.render('#' + el, {
+      sitekey: TS_SITEKEY, theme: 'dark', language: 'lt', appearance: 'interaction-only',
+      callback: tok => { clearTimeout(t); res(tok); },
+      'error-callback': () => { clearTimeout(t); rej(new Error('TS_ERROR')); return true; },
+      'expired-callback': () => {}
+    });
+  });
+}
+function errText(e, what){
+  if(/^TS_/.test(e.message) || /HTTP 403/.test(e.message))
+    return 'Nepavyko patvirtinti, kad esate žmogus. Perkraukite puslapį ir bandykite dar kartą.';
+  return what;
+}
 
 async function post(url, body){
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -369,7 +403,7 @@ async function submitForm(){
 
   const btn = $('send'); btn.disabled = true; btn.textContent = 'Siunčiama…';
   try{
-    const r = DEMO_SUBMIT ? demo.submit(b) : await post(SUBMIT_URL, b);
+    const r = DEMO_SUBMIT ? demo.submit(b) : await post(SUBMIT_URL, { ...b, ts: await tsToken('tsForm') });
     if(!r || !r.kodas) throw new Error('Netikėtas atsakymas');
     doneCode = fmtCode(r.kodas);
     const mine = store.get('pas-mano', []).filter(m => m.kodas !== doneCode);
@@ -380,7 +414,7 @@ async function submitForm(){
     $('doneCode').textContent = doneCode;
     location.hash = 'gauta';
   }catch(e){
-    msg('formMsg', 'Nepavyko išsiųsti. Patikrinkite interneto ryšį ir bandykite dar kartą.');
+    msg('formMsg', errText(e, 'Nepavyko išsiųsti. Patikrinkite interneto ryšį ir bandykite dar kartą.'));
   }finally{ btn.disabled = false; btn.textContent = 'Pateikti'; }
 }
 
@@ -408,11 +442,11 @@ async function checkStatus(){
   if(location.hash !== '#busena/' + k) history.replaceState(null, '', '#busena/' + k);
   const btn = $('chk'); btn.disabled = true; btn.textContent = 'Tikrinama…';
   try{
-    const r = DEMO_STATUS ? demo.status(k) : await post(STATUS_URL, { kodas: k });
+    const r = DEMO_STATUS ? demo.status(k) : await post(STATUS_URL, { kodas: k, ts: await tsToken('tsStatus') });
     if(!r){ msg('stMsg', 'Pranešimas su tokiu kodu nerastas. Patikrinkite, ar teisingai įvedėte.'); return; }
     renderStatus(r);
   }catch(e){
-    msg('stMsg', 'Nepavyko patikrinti. Bandykite dar kartą po minutės.');
+    msg('stMsg', errText(e, 'Nepavyko patikrinti. Bandykite dar kartą po minutės.'));
   }finally{ btn.disabled = false; btn.textContent = 'Tikrinti'; }
 }
 
