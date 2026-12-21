@@ -157,6 +157,17 @@
   .legend i{width:12px;height:12px;background:var(--c);display:inline-block;transform:translateY(1px)}
   .legend b{font-weight:700}
 
+  /* DUK langas */
+  .faq-modal{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 14px 24px;
+       background:rgba(10,10,12,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow-y:auto}
+  .faq-modal[hidden]{display:none!important}
+  .faq-panel{width:100%;max-width:600px;margin:auto 0}
+  .faq-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .faq-head h2{font-size:24px;margin:0;color:#fff}
+  .faq-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(27,28,30,.8);color:#fff;font-size:16px;cursor:pointer}
+  .faq-x:hover{border-color:#fff}
+  body.modal-open{overflow:hidden}
+
   /* Turnstile patvirtinimo langas */
   .ts-modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
        background:rgba(10,10,12,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -191,7 +202,7 @@
   <header>
     <span class="word">IREMAS</span>
     <span class="sub">Pasiūlymai ir pastebėjimai</span>
-    <a class="hlink" id="faqLink" href="#duk">Kaip tai veikia</a>
+    <a class="hlink" id="faqLink" href="#duk" onclick="event.preventDefault();openFaq()">Kaip tai veikia</a>
   </header>
   <button class="back" id="back" onclick="location.hash=''" hidden>‹ Atgal</button>
 
@@ -201,38 +212,6 @@
     <a class="btn pri act" href="#pateikti"><strong>Pranešti</strong><span>Problema, pasiūlymas ar klausimas</span></a>
     <a class="btn act" href="#busena"><strong>Tikrinti būseną</strong><span>Turiu sekimo kodą</span></a>
     <p class="demo" id="demo" hidden>Bandomasis režimas: dalis funkcijų dar neprijungta prie SharePoint.</p>
-  </section>
-
-  <!-- DUK -->
-  <section id="v-faq" hidden>
-    <h1>Kaip tai veikia</h1>
-    <div class="faq">
-      <details open><summary>Kam skirta ši forma?</summary><div class="a">
-        <p>Pranešti apie problemą darbe, pasiūlyti, ką galima pagerinti, arba užduoti klausimą. Kiekvienas pranešimas užregistruojamas ir perduodamas atsakingam darbuotojui.</p></div></details>
-      <details><summary>Kaip pateikti pranešimą?</summary><div class="a">
-        <p>Spauskite <b>Pranešti</b>, pasirinkite tipą ir sritį, nurodykite padalinį ir aprašykite situaciją. Jei turite idėją, kaip išspręsti, parašykite ją. Spauskite <b>Pateikti</b>.</p></div></details>
-      <details><summary>Ar reikia nurodyti vardą?</summary><div class="a">
-        <p>Ne. Pranešti galima anonimiškai. Jei norite gauti atsakymą el. paštu, nurodykite el. pašto adresą.</p></div></details>
-      <details><summary>Kas mato mano pranešimą?</summary><div class="a">
-        <p>Tik už pranešimų nagrinėjimą atsakingi darbuotojai. Jūsų vardas ir kontaktai niekur viešai nerodomi.</p></div></details>
-      <details><summary>Kas yra sekimo kodas?</summary><div class="a">
-        <p>Pateikus pranešimą, gaunate kodą, pvz. <b>3F9A-0C21-B7E4</b>. Su juo per <b>Tikrinti būseną</b> matysite, kas vyksta su jūsų pranešimu, ir atsakingų darbuotojų atsakymą.</p>
-        <p>Šiame įrenginyje kodai įsimenami automatiškai. Jei nurodėte el. paštą, kodą rasite ir laiške.</p></div></details>
-      <details><summary>Ką reiškia būsenos?</summary><div class="a">
-        <ul class="legend">
-          <li style="--c:var(--st-Gauta)"><i></i><b>Gauta</b><span>Užregistruota, laukia peržiūros</span></li>
-          <li style="--c:var(--st-Vertinama)"><i></i><b>Vertinama</b><span>Ieškoma sprendimo</span></li>
-          <li style="--c:var(--st-Vykdoma)"><i></i><b>Vykdoma</b><span>Sprendimas įgyvendinamas</span></li>
-          <li style="--c:var(--st-Užbaigta)"><i></i><b>Užbaigta</b><span>Padaryta</span></li>
-          <li style="--c:var(--st-Neįgyvendinama)"><i></i><b>Neįgyvendinama</b><span>Nebus įgyvendinta, priežastis nurodoma atsakyme</span></li>
-        </ul></div></details>
-      <details><summary>Kaip sužinosiu, kad kas nors pasikeitė?</summary><div class="a">
-        <p>Jei nurodėte el. paštą, gausite laišką kiekvieną kartą pasikeitus būsenai. Kitu atveju būseną tikrinkite patys su kodu.</p></div></details>
-      <details><summary>Pamečiau kodą. Ką daryti?</summary><div class="a">
-        <p>Jei nurodėte el. paštą, kodas yra registracijos laiške. Jei ne, pranešimo rasti nepavyks, tad galite pateikti jį iš naujo.</p></div></details>
-      <details><summary>Ar galiu pranešti ne iš darbo?</summary><div class="a">
-        <p>Taip. Puslapis veikia bet kur: telefone, kompiuteryje, namuose ar darbe.</p></div></details>
-    </div>
   </section>
 
   <!-- FORMA -->
@@ -292,6 +271,38 @@
   </section>
 </main>
 <div class="toast" id="toast"></div>
+<div class="faq-modal" id="faqModal" hidden onclick="if(event.target===this)closeFaq()">
+  <div class="faq-panel" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
+    <div class="faq-head"><h2 id="faqTitle">Kaip tai veikia</h2><button class="faq-x" onclick="closeFaq()" aria-label="Uždaryti">✕</button></div>
+    <div class="faq">
+      <details open><summary>Kam skirta ši forma?</summary><div class="a">
+        <p>Pranešti apie problemą darbe, pasiūlyti, ką galima pagerinti, arba užduoti klausimą. Kiekvienas pranešimas užregistruojamas ir perduodamas atsakingam darbuotojui.</p></div></details>
+      <details><summary>Kaip pateikti pranešimą?</summary><div class="a">
+        <p>Spauskite <b>Pranešti</b>, pasirinkite tipą ir sritį, nurodykite padalinį ir aprašykite situaciją. Jei turite idėją, kaip išspręsti, parašykite ją. Spauskite <b>Pateikti</b>.</p></div></details>
+      <details><summary>Ar reikia nurodyti vardą?</summary><div class="a">
+        <p>Ne. Pranešti galima anonimiškai. Jei norite gauti atsakymą el. paštu, nurodykite el. pašto adresą.</p></div></details>
+      <details><summary>Kas mato mano pranešimą?</summary><div class="a">
+        <p>Tik už pranešimų nagrinėjimą atsakingi darbuotojai. Jūsų vardas ir kontaktai niekur viešai nerodomi.</p></div></details>
+      <details><summary>Kas yra sekimo kodas?</summary><div class="a">
+        <p>Pateikus pranešimą, gaunate kodą, pvz. <b>3F9A-0C21-B7E4</b>. Su juo per <b>Tikrinti būseną</b> matysite, kas vyksta su jūsų pranešimu, ir atsakingų darbuotojų atsakymą.</p>
+        <p>Šiame įrenginyje kodai įsimenami automatiškai. Jei nurodėte el. paštą, kodą rasite ir laiške.</p></div></details>
+      <details><summary>Ką reiškia būsenos?</summary><div class="a">
+        <ul class="legend">
+          <li style="--c:var(--st-Gauta)"><i></i><b>Gauta</b><span>Užregistruota, laukia peržiūros</span></li>
+          <li style="--c:var(--st-Vertinama)"><i></i><b>Vertinama</b><span>Ieškoma sprendimo</span></li>
+          <li style="--c:var(--st-Vykdoma)"><i></i><b>Vykdoma</b><span>Sprendimas įgyvendinamas</span></li>
+          <li style="--c:var(--st-Užbaigta)"><i></i><b>Užbaigta</b><span>Padaryta</span></li>
+          <li style="--c:var(--st-Neįgyvendinama)"><i></i><b>Neįgyvendinama</b><span>Nebus įgyvendinta, priežastis nurodoma atsakyme</span></li>
+        </ul></div></details>
+      <details><summary>Kaip sužinosiu, kad kas nors pasikeitė?</summary><div class="a">
+        <p>Jei nurodėte el. paštą, gausite laišką kiekvieną kartą pasikeitus būsenai. Kitu atveju būseną tikrinkite patys su kodu.</p></div></details>
+      <details><summary>Pamečiau kodą. Ką daryti?</summary><div class="a">
+        <p>Jei nurodėte el. paštą, kodas yra registracijos laiške. Jei ne, pranešimo rasti nepavyks, tad galite pateikti jį iš naujo.</p></div></details>
+      <details><summary>Ar galiu pranešti ne iš darbo?</summary><div class="a">
+        <p>Taip. Puslapis veikia bet kur: telefone, kompiuteryje, namuose ar darbe.</p></div></details>
+    </div>
+  </div>
+</div>
 <div class="ts-modal" id="tsModal" hidden role="dialog" aria-modal="true" aria-labelledby="tsTitle">
   <div class="ts-card">
     <h2 id="tsTitle">Patvirtinkite, kad esate žmogus</h2>
@@ -382,9 +393,9 @@ const demo = {
 // ═════════ NAVIGACIJA ═════════
 function route(){
   const h = decodeURIComponent(location.hash.slice(1));
-  const view = h === 'duk' ? 'faq' : h === 'pateikti' ? 'form' : h === 'gauta' && doneCode ? 'done' : h.startsWith('busena') ? 'status' : 'home';
-  ['home', 'form', 'done', 'status', 'faq'].forEach(v => $('v-' + v).hidden = v !== view);
-  $('faqLink').hidden = view === 'faq';
+  if(h === 'duk'){ history.replaceState(null, '', location.pathname + location.search); openFaq(); }
+  const view = h === 'pateikti' ? 'form' : h === 'gauta' && doneCode ? 'done' : h.startsWith('busena') ? 'status' : 'home';
+  ['home', 'form', 'done', 'status'].forEach(v => $('v-' + v).hidden = v !== view);
   document.body.classList.toggle('quiet', view !== 'home');
   $('back').hidden = view === 'home';
   if(view === 'status'){
@@ -506,6 +517,10 @@ function renderStatus(r){
     ${mano}
   </div>`;
 }
+
+function openFaq(){ $('faqModal').hidden = false; document.body.classList.add('modal-open'); $('faqModal').scrollTop = 0; setTimeout(() => document.querySelector('.faq-x').focus(), 30); }
+function closeFaq(){ $('faqModal').hidden = true; document.body.classList.remove('modal-open'); }
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('faqModal').hidden) closeFaq(); });
 
 function renderMine(){
   const mine = store.get('pas-mano', []);
