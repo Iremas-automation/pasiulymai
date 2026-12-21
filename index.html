@@ -162,7 +162,7 @@
   .ts-modal[hidden]{display:none!important}
   .ts-card{width:100%;max-width:420px;background:var(--lapas);border:1px solid var(--rule);border-top:4px solid var(--karstis);
        border-radius:6px;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-  .ts-card h2{font-size:22px;margin-bottom:6px}
+  .ts-card h2{font-size:22px;margin-bottom:16px}
   .ts-card p{color:var(--muted);font-size:15px;margin-bottom:16px}
   .ts-box{display:flex;justify-content:center;min-height:65px}
   .ts-card .btn{margin-top:14px;min-height:46px;font-size:15px}
@@ -294,7 +294,6 @@
 <div class="ts-modal" id="tsModal" hidden role="dialog" aria-modal="true" aria-labelledby="tsTitle">
   <div class="ts-card">
     <h2 id="tsTitle">Patvirtinkite, kad esate žmogus</h2>
-    <p>Pažymėkite langelį žemiau. Tai apsauga nuo automatinių robotų.</p>
     <div class="ts-box" id="tsBox"></div>
     <button class="btn" onclick="tsCancel()">Atšaukti</button>
   </div>
@@ -308,8 +307,6 @@ const STATUS_URL = 'https://defaultf300c84f87f04d9e82841e36dbe06f.be.environment
 
 // Cloudflare Turnstile (apsauga nuo robotų). Site key viešas; slaptas raktas – tik flow'uose.
 const TS_SITEKEY = '0x4AAAAAAG6aDTGmtPAAsX1D';
-// Peržiūrai: ?tstest adreso gale – Cloudflare testinis raktas, kuris visada rodo patvirtinimą (pateikti nepavyks)
-const TS_TEST = new URLSearchParams(location.search).has('tstest');
 
 const TIPAI = ['Problema', 'Pasiūlymas', 'Klausimas'];
 const KATEGORIJOS = ['Darbo organizavimas', 'Įrankiai / priemonės', 'Sauga / darbo sąlygos', 'Komunikacija', 'Atlygis / įvertinimas', 'Kita'];
@@ -346,10 +343,8 @@ async function tsToken(){
     const done = (fn, v) => { clearTimeout(t); tsShow(false); tsReject = null; fn(v); };
     const t = setTimeout(() => done(rej, new Error('TS_TIMEOUT')), 180000);
     tsReject = e => done(rej, e);
-    if(TS_TEST) tsShow(true);
     tsWidget = turnstile.render('#tsBox', {
-      sitekey: TS_TEST ? '3x00000000000000000000FF' : TS_SITEKEY, theme: 'dark', language: 'lt', size: 'flexible',
-      appearance: TS_TEST ? 'always' : 'interaction-only',
+      sitekey: TS_SITEKEY, theme: 'dark', language: 'lt', size: 'flexible', appearance: 'interaction-only',
       'before-interactive-callback': () => tsShow(true),
       callback: tok => done(res, tok),
       'error-callback': () => { done(rej, new Error('TS_ERROR')); return true; },
