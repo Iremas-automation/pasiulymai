@@ -293,6 +293,8 @@ const STATUS_URL = 'https://defaultf300c84f87f04d9e82841e36dbe06f.be.environment
 
 // Cloudflare Turnstile (apsauga nuo robotų). Site key viešas; slaptas raktas – tik flow'uose.
 const TS_SITEKEY = '0x4AAAAAAG6aDTGmtPAAsX1D';
+// Peržiūrai: ?tstest adreso gale – Cloudflare testinis raktas, kuris visada rodo patvirtinimą (pateikti nepavyks)
+const TS_TEST = new URLSearchParams(location.search).has('tstest');
 
 const TIPAI = ['Problema', 'Pasiūlymas', 'Klausimas'];
 const KATEGORIJOS = ['Darbo organizavimas', 'Įrankiai / priemonės', 'Sauga / darbo sąlygos', 'Komunikacija', 'Atlygis / įvertinimas', 'Kita'];
@@ -326,7 +328,8 @@ async function tsToken(el){
   return new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error('TS_TIMEOUT')), 120000);
     tsWidgets[el] = turnstile.render('#' + el, {
-      sitekey: TS_SITEKEY, theme: 'dark', language: 'lt', appearance: 'interaction-only',
+      sitekey: TS_TEST ? '3x00000000000000000000FF' : TS_SITEKEY, theme: 'dark', language: 'lt',
+      appearance: TS_TEST ? 'always' : 'interaction-only',
       callback: tok => { clearTimeout(t); res(tok); },
       'error-callback': () => { clearTimeout(t); rej(new Error('TS_ERROR')); return true; },
       'expired-callback': () => {}
