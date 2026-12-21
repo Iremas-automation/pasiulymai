@@ -7,63 +7,85 @@
 <title>Iremas – pasiūlymai ir pastebėjimai</title>
 <style>
   :root{
-    --plienas:#e6e8ea;--lapas:#ffffff;--ink:#1a1c1e;--muted:#5f656b;--rule:#c9ced2;--rule2:#e3e6e8;
-    --acc:#e8640a;--acc-d:#c25509;--ok:#1e7e4a;--err:#b4321f;
-    --st-Gauta:#6b7280;--st-Vertinama:#b7791f;--st-Vykdoma:#2563eb;--st-Užbaigta:#1e7e4a;--st-Neįgyvendinama:#9b3b33;
+    --anglis:#1b1c1e;--lapas:#232528;--lapas2:#1a1b1d;--ink:#eeeeec;--muted:#a3a8ae;--rule:#3a3e43;--rule2:#2e3135;
+    --acc:#e8640a;--acc-d:#ff8a3d;--karstis:#ff7a1a;--ok:#45b57a;--err:#ff7a66;
+    --st-Gauta:#9aa0a8;--st-Vertinama:#e8ac3f;--st-Vykdoma:#6b9cf5;--st-Užbaigta:#45b57a;--st-Neįgyvendinama:#e2716a;
     --disp:Bahnschrift,"DIN Alternate","DIN Condensed","Avenir Next Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow",sans-serif;
     --body:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     --mono:Consolas,"SF Mono","Roboto Mono",monospace;
-    color-scheme:light;
-  }
-  @media (prefers-color-scheme:dark){:root{
-    --plienas:#151719;--lapas:#1f2225;--ink:#e6e7e8;--muted:#9aa0a6;--rule:#3a3f44;--rule2:#2c3034;--acc-d:#ff8a3d;--err:#ec7360;
-    --st-Gauta:#9aa0a8;--st-Vertinama:#e0a43a;--st-Vykdoma:#6b9cf5;--st-Užbaigta:#45b57a;--st-Neįgyvendinama:#e2716a;
     color-scheme:dark;
-  }}
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{background:var(--plienas)}
-  body{font:16px/1.5 var(--body);color:var(--ink);background:var(--plienas);border-top:6px solid var(--acc);
+  html{background:var(--anglis)}
+  body{font:16px/1.5 var(--body);color:var(--ink);background:transparent;
        padding:max(14px,env(safe-area-inset-top)) 16px max(36px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
   main{max-width:600px;margin:0 auto}
   a{color:inherit}
   .word,h1,h2,.act strong,.st-word{font-stretch:semi-condensed}
   :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
+  /* Žaizdras: fonas */
+  .scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+         background:linear-gradient(180deg,#1b1c1e 0%,#1b1c1e 34%,#2f2119 48%,#7a3415 60%,#d2611a 72%,#f28a22 82%,#ffbf62 92%,#ffe7c2 100%);
+         transition:opacity .5s ease}
+  .disc{position:absolute;width:min(62vmin,380px);aspect-ratio:1;border-radius:50%;left:50%;top:72%;transform:translate(-26%,-50%);
+        background:radial-gradient(circle at 42% 34%,#ffa24a 0%,#ff7a1f 45%,#f0521a 78%,#d9381a 100%);
+        box-shadow:0 0 80px 10px rgba(255,110,30,.25)}
+  .glass{position:absolute;top:0;bottom:0;left:0;width:calc(50% - 1px);
+         background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,rgba(255,255,255,0) 1px 3px,rgba(0,0,0,.10) 3px 4px);
+         -webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);
+         border-right:1px solid rgba(255,255,255,.14)}
+  .lines{position:absolute;left:0;right:0;bottom:0;width:100%;height:70%}
+  .lines path{fill:none;stroke:#ff8a3d;stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:.55}
+  .grain{position:absolute;inset:0;opacity:.22;mix-blend-mode:soft-light;
+         background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+  /* Kituose puslapiuose – prislopintas */
+  body.quiet .scene{background:linear-gradient(180deg,#1b1c1e 0%,#1b1c1e 70%,#3a2216 86%,#8a3a16 100%)}
+  body.quiet .disc{top:108%;opacity:.55}
+  body.quiet .glass,body.quiet .lines{opacity:.35}
+  @media (prefers-reduced-motion:reduce){.scene{transition:none}}
+
   /* Antraštė */
-  header{display:flex;align-items:baseline;gap:12px;padding:6px 0 14px;border-bottom:1px solid var(--rule);margin-bottom:22px}
+  header{display:flex;align-items:baseline;gap:12px;padding:6px 0 14px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:22px}
+  .word{color:#fff}
+  .word::before{content:'';display:inline-block;width:10px;height:10px;background:var(--karstis);margin-right:9px;transform:translateY(-1px);border-radius:50%;box-shadow:0 0 12px var(--karstis)}
   .word{font:700 21px/1 var(--disp);letter-spacing:.06em}
   .sub{font-size:14px;color:var(--muted);padding-left:12px;border-left:1px solid var(--rule);line-height:1.1}
-  .hlink{margin-left:auto;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  .hlink{margin-left:auto;font-size:14px;color:rgba(255,255,255,.75);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
   .hlink:hover{color:var(--ink)}
   .back{display:inline-block;margin:-8px 0 10px;font-size:15px;color:var(--muted);text-decoration:none;padding:6px 0;background:none;border:none;font-family:inherit;cursor:pointer}
   .back:hover{color:var(--ink)}
   @media(max-width:420px){.sub{display:none}}
 
-  h1{font:700 30px/1.12 var(--disp);letter-spacing:.01em;margin-bottom:20px;max-width:18ch}
+  h1{font:700 30px/1.12 var(--disp);letter-spacing:.01em;margin-bottom:20px;max-width:18ch;color:#fff}
+  #v-home h1{font-size:clamp(36px,10vw,52px);line-height:1.02;margin:10px 0 26px}
   h2{font:700 19px/1.2 var(--disp);margin-bottom:8px}
 
   /* Lapas */
-  .sheet{background:var(--lapas);border:1px solid var(--rule);margin-bottom:14px}
+  .sheet{background:var(--lapas);border:1px solid var(--rule);border-radius:4px;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
   .row{padding:16px 18px;border-top:1px solid var(--rule2)}
   .row:first-child{border-top:none}
 
   /* Mygtukai */
-  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 18px;border-radius:2px;
-       font:600 17px/1.2 var(--body);cursor:pointer;border:2px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 18px;border-radius:4px;
+       font:600 17px/1.2 var(--body);cursor:pointer;border:1.5px solid rgba(255,255,255,.75);background:rgba(27,28,30,.72);color:#fff;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .btn:hover{border-color:#fff;background:rgba(27,28,30,.85)}
   .btn+.btn{margin-top:10px}
-  .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-  .btn.pri:hover{background:var(--acc-d);border-color:var(--acc-d)}
+  .btn.pri{background:linear-gradient(100deg,#ff7a1a,#e8501a);border:none;color:#fff;box-shadow:0 8px 24px rgba(232,90,20,.35)}
+  .btn.pri:hover{background:linear-gradient(100deg,#ff8a2e,#f05a1f)}
   .btn:disabled{opacity:.6;cursor:wait}
   .act{display:block;text-align:left;padding:18px 20px;min-height:0}
   .act strong{display:block;font:700 24px/1.1 var(--disp);letter-spacing:.01em}
   .act span{display:block;font-size:14px;margin-top:4px;opacity:.85;font-weight:400}
+  .act{padding:20px 22px}
+  .act strong{font-size:27px}
 
   /* Laukai */
   label,.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
   .opt{font-weight:400;color:var(--muted)}
   .f+.f{margin-top:18px}
-  input,select,textarea{width:100%;font:16px/1.4 var(--body);color:var(--ink);background:var(--lapas);border:1px solid var(--rule);
-       border-radius:2px;padding:11px 12px;min-height:48px}
+  input,select,textarea{width:100%;font:16px/1.4 var(--body);color:var(--ink);background:var(--lapas2);border:1px solid var(--rule);
+       border-radius:4px;padding:11px 12px;min-height:48px}
   textarea{min-height:120px;resize:vertical}
   input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:var(--acc)}
   .bad{border-color:var(--err)!important;box-shadow:inset 3px 0 0 var(--err)}
@@ -71,23 +93,23 @@
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
   /* Tipas – sujungti jungikliai */
-  .seg{display:flex;border:1px solid var(--rule)}
+  .seg{display:flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
   .seg input{position:absolute;opacity:0;pointer-events:none}
   .seg label{flex:1;margin:0;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;
-       font-weight:600;cursor:pointer;border-left:1px solid var(--rule);background:var(--lapas)}
+       font-weight:600;cursor:pointer;border-left:1px solid var(--rule);background:var(--lapas2)}
   .seg label:first-of-type{border-left:none}
-  .seg input:checked+label{background:var(--ink);color:var(--lapas)}
+  .seg input:checked+label{background:var(--karstis);color:#1b1c1e}
   .seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:-2px}
   .seg.bad{border-color:var(--err);box-shadow:inset 3px 0 0 var(--err)}
 
   /* Pateikta */
-  .stub{border:2px dashed var(--rule);padding:16px;text-align:center;margin:14px 0 6px}
+  .stub{border:2px dashed var(--karstis);border-radius:4px;padding:16px;text-align:center;margin:14px 0 6px}
   .stub small{display:block;font-size:14px;color:var(--muted)}
-  .code{font:700 28px/1.25 var(--mono);letter-spacing:.06em;white-space:nowrap}
+  .code{font:700 28px/1.25 var(--mono);letter-spacing:.06em;white-space:nowrap;color:#fff}
   .hint{font-size:14px;color:var(--muted)}
 
   /* Būsena */
-  .st{border-left:8px solid var(--c)}
+  .st{border-left:6px solid var(--c)}
   .st-top{padding:18px 18px 14px}
   .st-word{font:700 32px/1 var(--disp);color:var(--c)}
   .st-desc{margin-top:6px;color:var(--muted)}
@@ -119,7 +141,7 @@
   .mine .x{color:var(--muted);padding:12px 4px 12px 14px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 
   /* DUK */
-  .faq{background:var(--lapas);border:1px solid var(--rule)}
+  .faq{background:var(--lapas);border:1px solid var(--rule);border-radius:4px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35)}
   .faq details{border-top:1px solid var(--rule2)}
   .faq details:first-child{border-top:none}
   .faq summary{list-style:none;cursor:pointer;padding:15px 46px 15px 18px;font-weight:600;position:relative}
@@ -133,7 +155,7 @@
   .legend i{width:12px;height:12px;background:var(--c);display:inline-block;transform:translateY(1px)}
   .legend b{font-weight:700}
 
-  .msg{margin-top:12px;padding:10px 12px;border-left:4px solid var(--err);background:var(--lapas);color:var(--err);font-size:15px}
+  .msg{margin-top:12px;padding:10px 12px;border-left:4px solid var(--err);background:var(--lapas2);color:var(--err);font-size:15px}
   .demo{font-size:14px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px;margin-top:22px}
   .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--lapas);
        padding:10px 18px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -143,6 +165,16 @@
 </style>
 </head>
 <body>
+<div class="scene" aria-hidden="true">
+  <svg class="lines" viewBox="0 0 400 300" preserveAspectRatio="none">
+    <path d="M-20,120 C60,40 140,190 230,110 S360,30 430,90"/>
+    <path d="M-20,190 C80,120 170,260 260,170 S370,110 430,150"/>
+    <path d="M-20,250 C90,210 180,300 280,230 S380,200 430,215"/>
+  </svg>
+  <div class="disc"></div>
+  <div class="glass"></div>
+  <div class="grain"></div>
+</div>
 <main>
   <header>
     <span class="word">IREMAS</span>
@@ -297,6 +329,7 @@ function route(){
   const view = h === 'duk' ? 'faq' : h === 'pateikti' ? 'form' : h === 'gauta' && doneCode ? 'done' : h.startsWith('busena') ? 'status' : 'home';
   ['home', 'form', 'done', 'status', 'faq'].forEach(v => $('v-' + v).hidden = v !== view);
   $('faqLink').hidden = view === 'faq';
+  document.body.classList.toggle('quiet', view !== 'home');
   $('back').hidden = view === 'home';
   if(view === 'status'){
     renderMine();
