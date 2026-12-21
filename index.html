@@ -200,6 +200,14 @@
        padding:10px 18px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.show{opacity:1}
   @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+  .only-kiosk{display:none}
+  html.kioskas .only-kiosk{display:block}
+  html.kioskas .only-web{display:none}
+  .qr-wrap{text-align:center;margin-top:16px}
+  .qr{display:inline-block;background:#fff;padding:12px;border-radius:6px;line-height:0}
+  .qr img,.qr svg{width:200px;height:200px;image-rendering:pixelated}
+  .qr-wrap p{margin-top:12px;color:var(--muted);font-size:15px}
+  .center-hint{text-align:center;margin-top:10px}
   html.kioskas, html.kioskas *{touch-action:pan-y}
   html.kioskas{-webkit-user-select:none;user-select:none}
   html.kioskas input, html.kioskas textarea{-webkit-user-select:text;user-select:text}
@@ -264,11 +272,21 @@
     <div class="sheet"><div class="row">
       <p>Ačiū. Su šiuo kodu galėsite matyti, kas vyksta su jūsų pranešimu.</p>
       <div class="stub"><small>Sekimo kodas</small><div class="code" id="doneCode">—</div></div>
-      <p class="hint">Kodas įsimintas šiame įrenginyje.</p>
+      <p class="hint only-web">Kodas įsimintas šiame įrenginyje.</p>
+      <div class="only-kiosk qr-wrap">
+        <div class="qr" id="doneQr"></div>
+        <p>Nuskenuokite telefonu, kad galėtumėte sekti būseną. Arba užsirašykite kodą.</p>
+      </div>
     </div></div>
-    <button class="btn pri" onclick="copyCode()">Kopijuoti kodą</button>
-    <button class="btn" onclick="shareLink()">Išsaugoti nuorodą</button>
-    <button class="btn" onclick="location.hash='busena/'+doneCode">Žiūrėti būseną</button>
+    <div class="only-web">
+      <button class="btn pri" onclick="copyCode()">Kopijuoti kodą</button>
+      <button class="btn" onclick="shareLink()">Išsaugoti nuorodą</button>
+      <button class="btn" onclick="location.hash='busena/'+doneCode">Žiūrėti būseną</button>
+    </div>
+    <div class="only-kiosk">
+      <button class="btn pri" onclick="goHome()">Baigti</button>
+      <p class="hint center-hint" id="doneTimer"></p>
+    </div>
   </section>
 
   <!-- BŪSENA -->
@@ -338,6 +356,11 @@ const STATUS_URL = 'https://defaultf300c84f87f04d9e82841e36dbe06f.be.environment
 
 // Cloudflare Turnstile (apsauga nuo robotų). Site key viešas; slaptas raktas – tik flow'uose.
 const TS_SITEKEY = '0x4AAAAAAG6aDTGmtPAAsX1D';
+
+// Kiosko režimas (?kioskas): bendra planšetė – kodai neįsimenami, ekranas išvalomas po neveikimo, rodomas QR
+const KIOSK = document.documentElement.classList.contains('kioskas');
+const KIOSK_IDLE_SEC = 90;          // formoje / būsenoje be veiksmo → pradžia
+const KIOSK_DONE_SEC = 45;          // „Pranešimas užregistruotas“ ekranas → pradžia
 
 const TIPAI = ['Problema', 'Pasiūlymas', 'Klausimas'];
 const KATEGORIJOS = ['Darbo organizavimas', 'Įrankiai / priemonės', 'Sauga / darbo sąlygos', 'Komunikacija', 'Atlygis / įvertinimas', 'Bendruomenė ir iniciatyvos', 'Kita'];
@@ -460,13 +483,16 @@ async function submitForm(){
     const r = DEMO_SUBMIT ? demo.submit(b) : await post(SUBMIT_URL, { ...b, ts: await tsToken() });
     if(!r || !r.kodas) throw new Error('Netikėtas atsakymas');
     doneCode = fmtCode(r.kodas);
-    const mine = store.get('pas-mano', []).filter(m => m.kodas !== doneCode);
-    mine.unshift({ kodas: doneCode, tipas: b.tipas, data: new Date().toISOString() });
-    store.set('pas-mano', mine.slice(0, 20));
+    if(!KIOSK){
+      const mine = store.get('pas-mano', []).filter(m => m.kodas !== doneCode);
+      mine.unshift({ kodas: doneCode, tipas: b.tipas, data: new Date().toISOString() });
+      store.set('pas-mano', mine.slice(0, 20));
+    }
     ['padalinys', 'aprasymas', 'sprendimas', 'vardas', 'kontaktas', 'kategorija'].forEach(id => $(id).value = '');
     ['aprasymas', 'sprendimas'].forEach(id => $(id).style.height = '');
     document.querySelectorAll('[name=tipas]').forEach(i => i.checked = false);
     $('doneCode').textContent = doneCode;
+    if(KIOSK) renderQr(linkFor(doneCode));
     location.hash = 'gauta';
   }catch(e){
     msg('formMsg', errText(e, 'Nepavyko išsiųsti. Patikrinkite interneto ryšį ir bandykite dar kartą.'));
@@ -545,7 +571,46 @@ function openFaq(){ $('faqModal').hidden = false; document.body.classList.add('m
 function closeFaq(){ $('faqModal').hidden = true; document.body.classList.remove('modal-open'); }
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('faqModal').hidden) closeFaq(); });
 
+// ═════════ KIOSKAS ═════════
+function clearForm(){
+  ['padalinys', 'aprasymas', 'sprendimas', 'vardas', 'kontaktas', 'kategorija'].forEach(id => { $(id).value = ''; $(id).classList.remove('bad'); });
+  ['aprasymas', 'sprendimas'].forEach(id => $(id).style.height = '');
+  document.querySelectorAll('[name=tipas]').forEach(i => i.checked = false);
+  $('tipas').classList.remove('bad'); msg('formMsg', '');
+}
+function goHome(){
+  clearForm();
+  $('kodas').value = ''; $('stResult').innerHTML = ''; msg('stMsg', '');
+  doneCode = ''; $('doneCode').textContent = '—'; $('doneQr').innerHTML = '';
+  closeFaq(); if(tsReject) tsCancel();
+  if(location.hash) location.hash = ''; else route();
+}
+function renderQr(url){
+  try{
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    $('doneQr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+  }catch(e){ $('doneQr').innerHTML = ''; }
+}
+if(KIOSK){
+  // QR biblioteka tik kioske
+  const q = document.createElement('script'); q.src = 'js/qrcode.js'; document.head.appendChild(q);
+  // Formos laukai neturi siūlyti ankstesnių žmonių įvestų reikšmių
+  document.querySelectorAll('input, textarea').forEach(el => el.setAttribute('autocomplete', 'off'));
+  let last = Date.now();
+  ['pointerdown', 'keydown', 'input', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => { last = Date.now(); }, { passive: true, capture: true }));
+  setInterval(() => {
+    const onHome = !$('v-home').hidden && $('faqModal').hidden;
+    if(onHome) return;
+    const idle = (Date.now() - last) / 1000;
+    const onDone = !$('v-done').hidden;
+    const limit = onDone ? KIOSK_DONE_SEC : KIOSK_IDLE_SEC;
+    if(onDone) $('doneTimer').textContent = `Grįšime į pradžią po ${Math.max(0, Math.ceil(limit - idle))} s`;
+    if(idle >= limit) goHome();
+  }, 1000);
+}
+
 function renderMine(){
+  if(KIOSK){ $('mineCard').hidden = true; return; }
   const mine = store.get('pas-mano', []);
   $('mineCard').hidden = !mine.length;
   $('mine').innerHTML = mine.map(m => `<li>
