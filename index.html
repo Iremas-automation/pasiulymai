@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Iremas – pasiūlymai ir pastebėjimai</title>
+<link rel="preload" href="fonts/FamiljenGrotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:"Familjen Grotesk";src:url("fonts/FamiljenGrotesk.woff2") format("woff2");font-weight:400 700;font-display:swap}
   :root{
     --anglis:#1b1c1e;--lapas:#232528;--lapas2:#1a1b1d;--ink:#eeeeec;--muted:#a3a8ae;--rule:#3a3e43;--rule2:#2e3135;
     --acc:#e8640a;--acc-d:#ff8a3d;--karstis:#ff7a1a;--ok:#45b57a;--err:#ff7a66;
     --st-Gauta:#9aa0a8;--st-Vertinama:#e8ac3f;--st-Vykdoma:#6b9cf5;--st-Užbaigta:#45b57a;--st-Neįgyvendinama:#e2716a;
-    --disp:Bahnschrift,"DIN Alternate","DIN Condensed","Avenir Next Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow",sans-serif;
-    --body:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --disp:"Familjen Grotesk","Segoe UI",Roboto,Arial,sans-serif;
+    --body:"Familjen Grotesk","Segoe UI",Roboto,Arial,sans-serif;
     --mono:Consolas,"SF Mono","Roboto Mono",monospace;
     color-scheme:dark;
   }
@@ -21,7 +23,6 @@
        padding:max(14px,env(safe-area-inset-top)) 16px max(36px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
   main{max-width:600px;margin:0 auto}
   a{color:inherit}
-  .word,h1,h2,.act strong,.st-word{font-stretch:semi-condensed}
   :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
   /* Žaizdras: fonas */
@@ -58,7 +59,7 @@
   @media(max-width:420px){.sub{display:none}}
 
   h1{font:700 30px/1.12 var(--disp);letter-spacing:.01em;margin-bottom:20px;max-width:18ch;color:#fff}
-  #v-home h1{font-size:clamp(36px,10vw,52px);line-height:1.02;margin:10px 0 26px}
+  #v-home h1{font-size:clamp(36px,10vw,52px);line-height:1.04;letter-spacing:-.01em;margin:10px 0 26px}
   h2{font:700 19px/1.2 var(--disp);margin-bottom:8px}
 
   /* Lapas */
